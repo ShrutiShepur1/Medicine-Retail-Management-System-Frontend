@@ -1,0 +1,267 @@
+
+.po-review-card {
+  background: #111d32;
+  border: 1px solid #263852;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 20px;
+  color: #e8eef7;
+}
+
+.po-review-card h3 {
+  color: #f1f5fb;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+
+.po-review-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.po-review-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.po-review-info span {
+  color: #91a1b8;
+  font-size: 13px;
+}
+
+.po-review-info strong {
+  color: #e7f0fa;
+  font-size: 14px;
+}
+
+.po-review-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.po-review-title h3 {
+  margin: 0;
+}
+
+.po-review-title span {
+  color: #31d6c0;
+  background: rgba(49, 214, 192, 0.12);
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.po-review-card .po-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+.po-review-card .po-table th {
+  background: #192942;
+  color: #9fb0c7;
+  font-size: 12px;
+  padding: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.po-review-card .po-table td {
+  color: #dce6f2;
+  padding: 14px;
+  border-bottom: 1px solid #263852;
+  font-size: 13px;
+}
+
+.po-review-card .po-table .po-amount {
+  color: #31d6c0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.po-term-row {
+  display: grid;
+  grid-template-columns: 75px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.po-term-row span {
+  color: #31d6c0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.po-term-row input,
+.po-review-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0b1628;
+  border: 1px solid #30435e;
+  border-radius: 8px;
+  padding: 12px;
+  color: #edf4fc;
+  outline: none;
+  font-size: 13px;
+}
+
+.po-term-row input:focus,
+.po-review-card textarea:focus {
+  border-color: #20cbb6;
+  box-shadow: 0 0 0 2px rgba(32, 203, 182, 0.1);
+}
+
+.po-term-row input::placeholder,
+.po-review-card textarea::placeholder {
+  color: #71839c;
+}
+
+.po-remove-term {
+  background: transparent;
+  border: 1px solid #71404b;
+  color: #ff8c9a;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.po-remove-term:hover {
+  background: rgba(255, 100, 120, 0.1);
+}
+
+.po-add-term {
+  margin-top: 8px;
+  background: rgba(32, 203, 182, 0.1);
+  border: 1px solid #1d9f91;
+  color: #35d9c4;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.po-add-term:hover {
+  background: rgba(32, 203, 182, 0.2);
+}
+
+.po-review-card textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.po-total-card {
+  max-width: 480px;
+  margin-left: auto;
+}
+
+.po-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #263852;
+  color: #aebdd0;
+  font-size: 14px;
+}
+
+.po-total-row strong {
+  color: #e8eef7;
+  font-weight: 600;
+}
+
+.po-grand-total {
+  border-bottom: none;
+  border-top: 1px solid #3a526d;
+  margin-top: 8px;
+  padding-top: 18px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.po-grand-total strong {
+  color: #31d6c0;
+  font-size: 20px;
+}
+
+.po-review-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.po-back-btn,
+.po-submit-btn {
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.po-back-btn {
+  background: #1a2940;
+  border: 1px solid #3b506b;
+  color: #dce6f2;
+}
+
+.po-back-btn:hover {
+  background: #263a55;
+}
+
+.po-submit-btn {
+  background: linear-gradient(135deg, #16b9a7, #087f82);
+  border: none;
+  color: #ffffff;
+}
+
+.po-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(22, 185, 167, 0.2);
+}
+
+.po-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .po-review-info {
+    grid-template-columns: 1fr;
+  }
+
+  .po-term-row {
+    grid-template-columns: 1fr;
+  }
+
+  .po-remove-term {
+    justify-self: start;
+  }
+
+  .po-total-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .po-review-card {
+    padding: 15px;
+  }
+
+  .po-review-actions {
+    flex-direction: column;
+  }
+
+  .po-review-actions button {
+    width: 100%;
+  }
+}

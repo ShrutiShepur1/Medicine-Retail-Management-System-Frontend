@@ -1,0 +1,83 @@
+
+.receipt-module {
+  width: 100%;
+  min-height: 100vh;
+  padding: 22px;
+  background: #061e2a;
+  color: #f4f8ff;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.receipt-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: auto;
+}
+
+.receipt-eyebrow {
+  color: #12d6df;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.receipt-primary-btn,
+.receipt-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.receipt-primary-btn {
+  border: 1px solid #12d6df;
+  color: #061e2a;
+  background: linear-gradient(135deg, #12d6df, #26a9e0);
+  box-shadow: 0 6px 18px rgba(18, 214, 223, 0.15);
+}
+
+.receipt-primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(18, 214, 223, 0.28);
+}
+
+.receipt-secondary-btn {
+  border: 1px solid #294b63;
+  color: #e8f5ff;
+  background: #102b40;
+}
+
+.receipt-secondary-btn:hover {
+  border-color: #12d6df;
+  color: #12d6df;
+  transform: translateY(-2px);
+}
+
+.receipt-form-error {
+  margin-top: 16px;
+  padding: 13px 16px;
+  border: 1px solid #ef6464;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ff9c9c;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .receipt-module {
+    padding: 12px;
+  }
+
+  .receipt-primary-btn,
+  .receipt-secondary-btn {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+}

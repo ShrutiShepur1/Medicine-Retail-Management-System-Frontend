@@ -7,6 +7,7 @@ export const menuItems = [
   { name: "Orders", icon: "🛒" },
   { name: "Customers", icon: "👥" },
   { name: "Suppliers", icon: "🚚" },
+  { name: "Purchase Orders", icon: "📦" },
   { name: "Employees", icon: "👤" },
   { name: "Reports", icon: "📊" },
   { name: "Settings", icon: "⚙" },

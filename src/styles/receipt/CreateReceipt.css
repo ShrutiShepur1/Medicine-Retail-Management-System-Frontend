@@ -1,0 +1,270 @@
+
+.create-receipt-page {
+  width: 100%;
+}
+
+.receipt-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.receipt-form-card {
+  margin-bottom: 22px;
+  padding: 23px;
+  border: 1px solid #1d4055;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102d42, #0a2235);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.receipt-section-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+  color: #12d6df;
+}
+
+.receipt-section-title h2 {
+  margin: 0 0 5px;
+  color: #fff;
+  font-size: 17px;
+}
+
+.receipt-section-title p {
+  margin: 0;
+  color: #8ea9bd;
+  font-size: 11px;
+}
+
+.receipt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.receipt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.receipt-field label,
+.edit-receipt-info-grid label {
+  color: #b9ccda;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.receipt-field input,
+.receipt-field select,
+.receipt-field textarea,
+.edit-receipt-info-grid input {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #31546a;
+  border-radius: 8px;
+  outline: none;
+  color: #f4f8ff;
+  background: #071f30;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.receipt-field input:focus,
+.receipt-field select:focus,
+.receipt-field textarea:focus {
+  border-color: #12d6df;
+  box-shadow: 0 0 0 3px rgba(18, 214, 223, 0.08);
+}
+
+.receipt-field input[readonly] {
+  color: #9eb5c7;
+  background: #0b293d;
+}
+
+.receipt-field select option {
+  color: #fff;
+  background: #0b2538;
+}
+
+.receipt-field textarea {
+  resize: vertical;
+}
+
+.receipt-input-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.receipt-input-icon svg {
+  position: absolute;
+  left: 12px;
+  color: #12d6df;
+  pointer-events: none;
+}
+
+.receipt-input-icon input {
+  padding-left: 38px;
+}
+
+.receipt-select-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 45px 15px;
+  color: #7795aa;
+  text-align: center;
+}
+
+.receipt-select-message svg {
+  color: #12d6df;
+}
+
+.receipt-select-message h3 {
+  margin: 12px 0 5px;
+  color: #fff;
+}
+
+.receipt-select-message p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.receipt-items-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.receipt-items-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+}
+
+.receipt-items-table th {
+  padding: 13px 10px;
+  color: #12d6df;
+  background: #071f30;
+  text-align: left;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.receipt-items-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #24465a;
+  color: #dceaf4;
+  font-size: 11px;
+}
+
+.receipt-items-table td strong {
+  display: block;
+  color: #fff;
+}
+
+.receipt-items-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #8ea9bd;
+}
+
+.receipt-qty-input {
+  width: 85px;
+  height: 35px;
+  padding: 6px;
+  border: 1px solid #31546a;
+  border-radius: 6px;
+  outline: none;
+  color: #fff;
+  background: #061b2a;
+}
+
+.receipt-qty-input:focus {
+  border-color: #12d6df;
+}
+
+.receipt-remaining {
+  color: #f8ca71;
+  font-weight: 800;
+}
+
+.receipt-items-table .receipt-accepted {
+  color: #64e6a0;
+}
+
+.receipt-remarks-summary {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 25px;
+}
+
+.receipt-summary-box {
+  padding: 17px;
+  border: 1px solid #24495e;
+  border-radius: 10px;
+  background: #071f30;
+}
+
+.receipt-summary-box > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #244256;
+  color: #a9c0d1;
+  font-size: 12px;
+}
+
+.receipt-summary-box strong {
+  color: #fff;
+  white-space: nowrap;
+}
+
+.receipt-summary-box .receipt-grand-total {
+  border: none;
+  color: #12d6df;
+  font-weight: 800;
+}
+
+.receipt-summary-box .receipt-grand-total strong {
+  color: #12d6df;
+  font-size: 17px;
+}
+
+.receipt-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+@media (max-width: 900px) {
+  .receipt-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .receipt-remarks-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .receipt-form-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .receipt-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-form-card {
+    padding: 15px;
+  }
+}

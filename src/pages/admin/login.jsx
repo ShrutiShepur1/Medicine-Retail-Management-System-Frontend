@@ -1,9 +1,9 @@
 
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import "../App.css";
-import { loginUser, getAllUser } from "../api/authService.js";
-import Logo from "../components/logo.jsx";
+import "../../App.css";
+import { loginUser } from "../../api/authService.js";
+import Logo from "../../components/logo.jsx";
 import { useNavigate } from "react-router-dom";
 
 
@@ -55,20 +55,6 @@ function Login() {
 try {
   const { data } = await loginUser(trimmedEmail, password);
 
-  console.log("LOGIN RESPONSE:", data);
-
-  // Check existing Users API
-  try {
-    const usersResponse = await getAllUser();
-
-    console.log(
-  "ALL USERS JSON:",
-  JSON.stringify(usersResponse.data, null, 2)
-);
-  } catch (userError) {
-    console.error("GET USERS ERROR:", userError);
-  }
-
   // Check login response
   if (data.flag !== true) {
     setMessage(data.message || "Invalid email or password.");
@@ -99,6 +85,8 @@ if (role === "ADMIN") {
   navigate("/pharmacist", { replace: true });
 } else if (role === "CUSTOMER") {
   navigate("/customer", { replace: true });
+} else if (role === "RETAILER") {
+  navigate("/retailer/orders", { replace: true });
 } else {
   sessionStorage.removeItem("role");
   setMessage("Your account role is not recognized.");

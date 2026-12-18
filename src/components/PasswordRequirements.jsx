@@ -36,5 +36,4 @@ function PasswordRequirements({ password }) {
   );
 }
 
-export { rules };
 export default PasswordRequirements;

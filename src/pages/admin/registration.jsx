@@ -1,12 +1,10 @@
-import Logo from "../components/logo.jsx";
-
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import BrandPanel from "../components/BrandPanel";
-import FormInput from "../components/FormInput";
-import PasswordRequirements from "../components/PasswordRequirements";
-import "../index.css";
-import axiosClient from "../api/axiosClient";
+import { Link, useNavigate } from "react-router-dom";
+import BrandPanel from "../../components/BrandPanel";
+import FormInput from "../../components/FormInput";
+import PasswordRequirements from "../../components/PasswordRequirements";
+import "../../index.css";
+import axiosClient from "../../api/axiosClient";
 
 
 const EMAIL_PATTERN =
@@ -255,7 +253,7 @@ function Registration() {
           </form>
 
           <p className="register-footer">
-            Already have an account? <a href="/login">Sign In</a>
+            Already have an account? <Link to="/login">Sign In</Link>
           </p>
         </section>
       </div>

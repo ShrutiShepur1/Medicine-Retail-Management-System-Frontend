@@ -1,6 +1,15 @@
+
+
+
+
+
+
+
 import { useState } from "react";
-import "../styles/ForgotPassword.css";
-import Logo from "../components/logo.jsx";
+import { Link } from "react-router-dom";
+import "../../styles/ForgotPassword.css";
+import Logo from "../../components/logo.jsx";
+import { forgotPassword } from "../../api/authService.js";
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -29,9 +38,6 @@ function ForgotPassword() {
       setMessageType("error");
       return;
     }
-
-    // Frontend demo only. Connect your backend API here.
-    setIsLoading(true);
 
     setIsLoading(true);
     try {
@@ -90,9 +96,9 @@ function ForgotPassword() {
 
         {/* Right side: Forgot password form */}
         <section className="forgot-card">
-          <a href="/login" className="forgot-brand">
+          <Link to="/login" className="forgot-brand">
             <Logo size="large" />
-          </a>
+          </Link>
 
 
           <p className="forgot-eyebrow">ACCOUNT RECOVERY</p>
@@ -151,9 +157,9 @@ function ForgotPassword() {
             </button>
           </form>
 
-          <a href="/login" className="back-to-login">
+          <Link to="/login" className="back-to-login">
             <span>←</span> Back to Login
-          </a>
+          </Link>
 
           <div className="forgot-security">
             <span>▣</span>

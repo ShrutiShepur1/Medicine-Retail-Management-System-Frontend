@@ -1,0 +1,165 @@
+
+/* MEDICARE - MEDICINE SELECTION */
+
+.po-medicine-count {
+  padding: 10px 16px;
+  color: #12d6df;
+  background: #041d2a;
+  border: 1px solid #087e91;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.po-quantity-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  color: #b8e2eb;
+  font-size: 13px;
+}
+
+.po-quantity-info > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.info-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.quoted-dot { background: #12d6df; }
+.ordered-dot { background: #ffae55; }
+.remaining-dot { background: #58e6a0; }
+
+.po-page .po-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.po-page .po-table {
+  min-width: 1100px;
+  width: 100%;
+  border-collapse: collapse;
+  background: #082b3c;
+}
+
+.po-page .po-table thead {
+  background: linear-gradient(135deg, #087e91, #06465e);
+}
+
+.po-page .po-table th {
+  padding: 16px 13px;
+  color: white;
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.po-page .po-table td {
+  padding: 15px 13px;
+  color: #d7edf3;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(18,214,223,0.15);
+  white-space: nowrap;
+}
+
+.po-page .po-table tbody tr {
+  background: #092e40;
+}
+
+.po-page .po-table tbody tr:nth-child(even) {
+  background: #0b3548;
+}
+
+.po-page .po-table tbody tr:hover {
+  background: #10485a;
+}
+
+.po-page .po-table td strong {
+  color: #ffffff;
+}
+
+.remaining-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  color: #70efa7;
+  background: rgba(30,210,110,0.12);
+  border: 1px solid #168c50;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.po-page .po-quantity {
+  width: 95px;
+  height: 38px;
+  padding: 7px;
+  background: #041d2a;
+  color: #12d6df;
+  border: 1px solid #087e91;
+  border-radius: 7px;
+  outline: none;
+  font-weight: 700;
+}
+
+.po-page .po-quantity:focus {
+  border-color: #12d6df;
+  box-shadow: 0 0 10px rgba(18,214,223,0.3);
+}
+
+.po-page .po-quantity:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.po-selected-summary {
+  max-width: 470px;
+  margin-left: auto;
+}
+
+.po-selected-summary .po-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 5px;
+  color: #b9dce6;
+  border-bottom: 1px solid rgba(18,214,223,0.15);
+}
+
+.po-selected-summary .po-total-row strong {
+  color: #12d6df;
+}
+
+.po-step.completed span {
+  color: #061e2a;
+  background: #58e6a0;
+  border-color: #58e6a0;
+}
+
+.po-step.completed p {
+  color: #58e6a0;
+}
+
+.po-step-line.active-line {
+  background: #12d6df;
+}
+
+@media (max-width: 600px) {
+  .po-medicine-count {
+    width: 100%;
+    text-align: center;
+  }
+
+  .po-quantity-info {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .po-selected-summary {
+    max-width: 100%;
+  }
+}

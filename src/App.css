@@ -1,4 +1,49 @@
 
+/* Navigation shared by the non-authenticated application pages. */
+.app-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #102e56;
+  color: #ffffff;
+}
+
+.app-navigation a {
+  padding: 8px 11px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.app-navigation a:hover,
+.app-navigation a:focus-visible {
+  background: #ffffff20;
+}
+
+.unavailable-page {
+  min-height: calc(100vh - 56px);
+  padding: 48px 24px;
+  color: #18345d;
+  background: #f3f7fd;
+}
+
+.unavailable-page a {
+  color: #1254a5;
+}
+
+@media (max-width: 520px) {
+  .app-navigation {
+    gap: 4px;
+    padding: 10px;
+  }
+
+  .app-navigation a {
+    padding: 7px;
+    font-size: 13px;
+  }
+}
+
 /* ==============================
    Main page background
 ============================== */

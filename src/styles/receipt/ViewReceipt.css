@@ -1,0 +1,289 @@
+
+.view-receipt-page {
+  width: 100%;
+}
+
+.view-receipt-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.view-receipt-toolbar > div {
+  display: flex;
+  gap: 10px;
+}
+
+.receipt-print-document {
+  max-width: 1150px;
+  margin: auto;
+  padding: 35px;
+  border: 1px solid #294b60;
+  border-radius: 13px;
+  color: #172b3b;
+  background: #fff;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+}
+
+.receipt-print-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 3px solid #0c9fa9;
+}
+
+.receipt-company-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #079da8;
+}
+
+.receipt-company-brand h1 {
+  margin: 0;
+  color: #092d43;
+  font-size: 27px;
+  letter-spacing: 2px;
+}
+
+.receipt-company-brand p {
+  margin: 5px 0 0;
+  color: #667b8b;
+  font-size: 11px;
+}
+
+.receipt-document-title {
+  text-align: right;
+}
+
+.receipt-document-title h2 {
+  margin: 0 0 8px;
+  color: #092d43;
+  font-size: 17px;
+}
+
+.receipt-document-title span {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: #087c49;
+  background: #e4f8ed;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.receipt-document-number {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 24px 0;
+  padding: 17px;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+  background: #f5fafc;
+}
+
+.receipt-document-number div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.receipt-document-number span {
+  color: #718696;
+  font-size: 10px;
+}
+
+.receipt-document-number strong {
+  color: #12374d;
+  font-size: 12px;
+}
+
+.receipt-supplier-panel {
+  margin-bottom: 25px;
+  padding: 17px;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+}
+
+.receipt-supplier-panel h3,
+.receipt-document-section-heading {
+  margin: 0 0 13px;
+  color: #0c8e9b;
+  font-size: 14px;
+}
+
+.receipt-supplier-panel p {
+  margin: 8px 0;
+  color: #465d6c;
+  font-size: 12px;
+}
+
+.receipt-document-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.receipt-document-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.receipt-document-table th {
+  padding: 12px 8px;
+  color: #fff;
+  background: #0c344a;
+  text-align: left;
+  font-size: 10px;
+}
+
+.receipt-document-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #dce5eb;
+  color: #354d5d;
+  font-size: 10px;
+}
+
+.receipt-document-bottom {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 25px;
+  margin-top: 25px;
+}
+
+.receipt-document-remarks {
+  padding: 15px;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+}
+
+.receipt-document-remarks h3 {
+  margin: 0 0 10px;
+  color: #0c8e9b;
+  font-size: 13px;
+}
+
+.receipt-document-remarks p {
+  color: #526879;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.receipt-document-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e1e8ed;
+  color: #5c7180;
+  font-size: 11px;
+}
+
+.receipt-document-totals strong {
+  color: #173b50;
+}
+
+.receipt-document-totals .receipt-document-net {
+  color: #087e89;
+  font-weight: 800;
+}
+
+.receipt-document-totals .receipt-document-net strong {
+  color: #087e89;
+  font-size: 15px;
+}
+
+.receipt-document-signatures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  margin-top: 65px;
+}
+
+.receipt-document-signatures div {
+  padding-top: 12px;
+  border-top: 1px solid #718696;
+  color: #4c6372;
+  text-align: center;
+  font-size: 11px;
+}
+
+.receipt-document-footer {
+  margin: 35px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #dce5eb;
+  color: #8093a0;
+  text-align: center;
+  font-size: 10px;
+}
+
+@media (max-width: 750px) {
+  .receipt-print-document {
+    padding: 18px;
+  }
+
+  .receipt-document-number {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .receipt-document-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .receipt-module {
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .view-receipt-toolbar,
+  .sidebar,
+  .navbar,
+  .top-header,
+  header {
+    display: none !important;
+  }
+
+  .receipt-print-document {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .receipt-document-table-wrapper {
+    overflow: visible;
+  }
+
+  .receipt-document-table {
+    min-width: 0;
+  }
+
+  .receipt-document-table th,
+  .receipt-document-table td {
+    font-size: 8px;
+    padding: 6px 4px;
+  }
+
+  .receipt-document-signatures {
+    break-inside: avoid;
+  }
+}
