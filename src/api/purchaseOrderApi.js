@@ -1,44 +1,71 @@
-
 import axiosClient from "./axiosClient";
 
-// 1. Save Purchase Order
-export const savePurchaseOrder = async (purchaseOrderData) => {
+// SAVE PURCHASE ORDER
+
+export const savePurchaseOrder = async (data) => {
+
   const response = await axiosClient.post(
     "/purchase-order/save",
-    purchaseOrderData
+    data
   );
+
   return response.data;
 };
 
-// 2. Get Purchase Order by ID
-export const getPurchaseOrderById = async (poId) => {
-  const response = await axiosClient.get(
-    `/purchase-order/get/${poId}`
-  );
-  return response.data;
-};
+// GET ALL PURCHASE ORDERS
 
-// 3. Get All Purchase Orders
 export const getAllPurchaseOrders = async () => {
+
   const response = await axiosClient.get(
     "/purchase-order/getAll"
   );
+
+  if (Array.isArray(response.data)) {
+
+    return response.data;
+  }
+
+  if (Array.isArray(response.data?.value)) {
+
+    return response.data.value;
+  }
+
+  throw new Error("Invalid purchase order response.");
+};
+
+// GET PURCHASE ORDER BY ID
+
+export const getPurchaseOrderById = async (poId) => {
+
+  const response = await axiosClient.get(
+    `/purchase-order/get/${poId}`
+  );
+
   return response.data;
 };
 
-// 4. Update Purchase Order
-export const updatePurchaseOrder = async (poId, purchaseOrderData) => {
+// UPDATE PURCHASE ORDER
+
+export const updatePurchaseOrder = async (
+  poId,
+  data
+) => {
+
   const response = await axiosClient.put(
     `/purchase-order/update/${poId}`,
-    purchaseOrderData
+    data
   );
+
   return response.data;
 };
 
-// 5. Delete Purchase Order
+// DELETE PURCHASE ORDER
+
 export const deletePurchaseOrder = async (poId) => {
+
   const response = await axiosClient.delete(
     `/purchase-order/delete/${poId}`
   );
+
   return response.data;
 };

@@ -56,11 +56,10 @@ function App() {
   return (
     <Routes>
       {/* Default page */}
-      <Route
-        path="/"
-        element={<Navigate to="/purchase-order" replace />}
-      />
-
+<Route
+  path="/"
+  element={<Navigate to="/login" replace />}
+/>
       {/* Authentication */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Registration />} />

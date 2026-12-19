@@ -1,13 +1,12 @@
-
-import React from "react";
 import {
   CheckCircle,
-  ShoppingCart,
-  FileText,
-  Package,
+  Eye,
+  Plus,
   ArrowLeft,
-  LayoutDashboard,
+  Receipt,
 } from "lucide-react";
+
+import { money } from "./PurchaseOrder";
 
 import "../../../styles/purchaseOrder/PurchaseOrderSuccess.css";
 
@@ -15,103 +14,91 @@ function PurchaseOrderSuccess({
   purchaseOrder,
   onView,
   onBack,
-  onCreateReceipt,
   onCreateNew,
+  onCreateReceipt,
 }) {
+  const canReceive = [
+    "Submitted",
+    "Partially_Received",
+  ].includes(purchaseOrder.status);
+
   return (
-    <div className="po-success-page">
-      <div className="po-success-card">
+    <div className="po-page po-success-page">
+
+      <section className="po-card po-success-card">
 
         <div className="po-success-icon">
-          <CheckCircle size={76} />
+          <CheckCircle size={58} />
         </div>
 
-        <span className="po-success-label">
-          TRANSACTION COMPLETED
-        </span>
+        <h1>Purchase Order Saved!</h1>
 
-        <h1>Purchase Order Successful!</h1>
-
-        <p className="po-success-message">
-          Your purchase order has been created successfully.
-          You can view the order, create a goods receipt,
-          or continue managing your purchase orders.
+        <p>
+          Your purchase order has been saved successfully.
         </p>
 
-        {purchaseOrder && (
-          <div className="po-success-details">
-            <div className="po-detail-item">
-              <span>Purchase Order Number</span>
-              <strong>{purchaseOrder.poNo || "N/A"}</strong>
-            </div>
+        <div className="po-success-details">
 
-            <div className="po-detail-item">
-              <span>Supplier Name</span>
-              <strong>{purchaseOrder.supplierName || "N/A"}</strong>
-            </div>
-
-            <div className="po-detail-item">
-              <span>Order Date</span>
-              <strong>{purchaseOrder.poDate || "N/A"}</strong>
-            </div>
-
-            <div className="po-detail-item">
-              <span>Total Amount</span>
-              <strong>
-                ₹{Number(
-                  purchaseOrder.poTotalAmount ||
-                  purchaseOrder.totalAmount ||
-                  0
-                ).toLocaleString("en-IN", {
-                  minimumFractionDigits: 2,
-                })}
-              </strong>
-            </div>
+          <div className="po-total-row">
+            <span>PO Number</span>
+            <strong>{purchaseOrder.poNo}</strong>
           </div>
-        )}
+
+          <div className="po-total-row">
+            <span>Supplier</span>
+            <strong>{purchaseOrder.supplierName}</strong>
+          </div>
+
+          <div className="po-total-row">
+            <span>Status</span>
+            <strong>{purchaseOrder.status}</strong>
+          </div>
+
+          <div className="po-total-row po-grand-total">
+            <span>Total Amount</span>
+            <strong>
+              {money(purchaseOrder.poTotalAmount)}
+            </strong>
+          </div>
+
+        </div>
 
         <div className="po-success-actions">
 
-          <button
-            className="po-btn-view"
-            onClick={onView}
-          >
-            <FileText size={18} />
+          <button className="po-primary-btn" onClick={onView}>
+            <Eye size={18} />
             View Purchase Order
           </button>
 
           <button
-            className="po-btn-receipt"
+            className="po-btn"
             onClick={onCreateReceipt}
+            disabled={!canReceive}
           >
-            <Package size={18} />
-            Create Goods Receipt
+            <Receipt size={18} />
+            Create Receipt
           </button>
 
-          <button
-            className="po-btn-back"
-            onClick={onBack}
-          >
-            <ArrowLeft size={18} />
-            Back to Previous Page
-          </button>
+          {!canReceive && (
+            <small>
+              Receipt is available after the order is submitted.
+            </small>
+          )}
 
-          <button
-            className="po-btn-new"
-            onClick={onCreateNew}
-          >
-            <ShoppingCart size={18} />
+          <button className="po-btn" onClick={onCreateNew}>
+            <Plus size={18} />
             Create New Order
           </button>
 
+          <button className="po-back-btn" onClick={onBack}>
+            <ArrowLeft size={18} />
+            Back to List
+          </button>
+
         </div>
 
-        <div className="po-success-footer">
-          <LayoutDashboard size={15} />
-          <span>MEDICARE · Purchase Management System</span>
-        </div>
+      </section>
 
-      </div>
     </div>
   );
 }

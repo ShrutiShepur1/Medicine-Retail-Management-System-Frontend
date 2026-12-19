@@ -1,387 +1,4 @@
-
-// import { useRef, useState } from "react";
-// import { quotations } from "../../../data/quotationData";
-// import "../../../styles/purchaseOrder/PurchaseOrder.css";
-// function PurchaseOrder() {
-//   const [selectedQNO, setSelectedQNO] = useState("");
-//   const [quantities, setQuantities] = useState({});
-//   const [orderSlip, setOrderSlip] = useState(null);
-//   const orderSequence = useRef(1);
-
-//   const selectedQuotation = quotations.find(
-//     (item) => item.quotationNo === selectedQNO
-//   );
-
-//   // Quantity Change
-//   const handleQuantityChange = (productId, value) => {
-//     const medicine = selectedQuotation?.medicines.find(
-//       (item) => item.productId === productId
-//     );
-
-//     const qty = Math.max(
-//       0,
-//       Math.min(Number(value) || 0, medicine?.availableStock || 0)
-//     );
-
-//     setQuantities((prev) => ({
-//       ...prev,
-//       [productId]: qty
-//     }));
-//   };
-
-//   // Subtotal
-//   const subtotal = selectedQuotation
-//     ? selectedQuotation.medicines.reduce((total, medicine) => {
-//         return total +
-//           medicine.rate * (quantities[medicine.productId] || 0);
-//       }, 0)
-//     : 0;
-
-//   // GST
-//   const totalGST = selectedQuotation
-//     ? selectedQuotation.medicines.reduce((total, medicine) => {
-//         const amount =
-//           medicine.rate * (quantities[medicine.productId] || 0);
-
-//         return total + (amount * medicine.gst) / 100;
-//       }, 0)
-//     : 0;
-
-//   const grandTotal = subtotal + totalGST;
-
-//   // Select QNO
-//   const handleQuotationChange = (e) => {
-//     setSelectedQNO(e.target.value);
-//     setQuantities({});
-//     setOrderSlip(null);
-//   };
-
-//   // Submit Purchase Order
-//   const handleSubmitOrder = () => {
-//     if (!selectedQuotation) {
-//       alert("Please select a Quotation Number!");
-//       return;
-//     }
-
-//     const selectedMedicines = selectedQuotation.medicines
-//       .filter((medicine) => quantities[medicine.productId] > 0)
-//       .map((medicine) => {
-//         const qty = quantities[medicine.productId];
-//         const amount = medicine.rate * qty;
-//         const gstAmount = (amount * medicine.gst) / 100;
-
-//         return {
-//           ...medicine,
-//           quantity: qty,
-//           amount,
-//           gstAmount,
-//           total: amount + gstAmount
-//         };
-//       });
-
-//     if (selectedMedicines.length === 0) {
-//       alert("Please enter at least one medicine quantity!");
-//       return;
-//     }
-
-//     // Automatic PO Number
-//     const poNumber =
-//       "PO-" +
-//       new Date().getFullYear() +
-//       "-" +
-//       String(orderSequence.current++).padStart(6, "0");
-
-//     const newOrder = {
-//       poNumber,
-//       quotationNo: selectedQuotation.quotationNo,
-//       distributor: selectedQuotation.distributor,
-//       orderDate: new Date().toLocaleDateString("en-IN"),
-//       medicines: selectedMedicines,
-//       subtotal,
-//       totalGST,
-//       grandTotal
-//     };
-
-//     setOrderSlip(newOrder);
-//   };
-
-//   // Print Slip
-//   const handlePrint = () => {
-//     window.print();
-//   };
-
-//   return (
-//     <div className="po-page">
-
-//       {/* PAGE HEADING */}
-//       <div className="po-heading po-no-print">
-//         <div>
-//           <h1>Purchase Order</h1>
-//           <p>Create a new purchase order using quotation details.</p>
-//         </div>
-//       </div>
-
-//       {/* QUOTATION DETAILS */}
-//       {!orderSlip && (
-//         <>
-//           <div className="po-card po-no-print">
-//             <h2>Quotation Details</h2>
-
-//             <div className="po-form-grid">
-
-//               <div className="po-field">
-//                 <label>Select Quotation Number (QNO)</label>
-
-//                 <select
-//                   value={selectedQNO}
-//                   onChange={handleQuotationChange}
-//                 >
-//                   <option value="">-- Select Quotation --</option>
-
-//                   {quotations.map((quotation) => (
-//                     <option
-//                       key={quotation.quotationNo}
-//                       value={quotation.quotationNo}
-//                     >
-//                       {quotation.quotationNo}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-
-//               <div className="po-field">
-//                 <label>Distributor Name</label>
-
-//                 <input
-//                   type="text"
-//                   value={selectedQuotation?.distributor || ""}
-//                   placeholder="Automatic Distributor Name"
-//                   readOnly
-//                 />
-//               </div>
-
-//               <div className="po-field">
-//                 <label>Quotation Date</label>
-
-//                 <input
-//                   type="text"
-//                   value={selectedQuotation?.quotationDate || ""}
-//                   placeholder="Automatic Date"
-//                   readOnly
-//                 />
-//               </div>
-
-//             </div>
-//           </div>
-
-//           {/* MEDICINE TABLE */}
-//           {selectedQuotation && (
-//             <>
-//               <div className="po-card po-no-print">
-//                 <h2>Medicine Details</h2>
-
-//                 <div className="po-table-container">
-//                   <table className="po-table">
-//                     <thead>
-//                       <tr>
-//                         <th>Product ID</th>
-//                         <th>Product Name</th>
-//                         <th>Rate</th>
-//                         <th>GST</th>
-//                         <th>Available Stock</th>
-//                         <th>Quantity</th>
-//                         <th>Amount</th>
-//                       </tr>
-//                     </thead>
-
-//                     <tbody>
-//                       {selectedQuotation.medicines.map((medicine) => {
-//                         const qty =
-//                           quantities[medicine.productId] || 0;
-
-//                         const amount = medicine.rate * qty;
-
-//                         return (
-//                           <tr key={medicine.productId}>
-//                             <td>{medicine.productId}</td>
-//                             <td>{medicine.productName}</td>
-//                             <td>₹{medicine.rate.toFixed(2)}</td>
-//                             <td>{medicine.gst}%</td>
-//                             <td>{medicine.availableStock}</td>
-
-//                             <td>
-//                               <input
-//                                 className="po-quantity"
-//                                 type="number"
-//                                 min="0"
-//                                 max={medicine.availableStock}
-//                                 value={qty === 0 ? "" : qty}
-//                                 placeholder="Quantity"
-//                                 onChange={(e) =>
-//                                   handleQuantityChange(
-//                                     medicine.productId,
-//                                     e.target.value
-//                                   )
-//                                 }
-//                               />
-//                             </td>
-
-//                             <td>₹{amount.toFixed(2)}</td>
-//                           </tr>
-//                         );
-//                       })}
-//                     </tbody>
-//                   </table>
-//                 </div>
-//               </div>
-
-//               {/* ORDER SUMMARY */}
-//               <div className="po-card po-total-card po-no-print">
-//                 <h2>Order Summary</h2>
-
-//                 <div className="po-total-row">
-//                   <span>Subtotal</span>
-//                   <strong>₹{subtotal.toFixed(2)}</strong>
-//                 </div>
-
-//                 <div className="po-total-row">
-//                   <span>Total GST</span>
-//                   <strong>₹{totalGST.toFixed(2)}</strong>
-//                 </div>
-
-//                 <div className="po-total-row po-grand-total">
-//                   <span>Grand Total</span>
-//                   <strong>₹{grandTotal.toFixed(2)}</strong>
-//                 </div>
-
-//                 <button
-//                   type="button"
-//                   className="po-submit-btn"
-//                   onClick={handleSubmitOrder}
-//                 >
-//                   Submit Purchase Order
-//                 </button>
-//               </div>
-//             </>
-//           )}
-
-//           {!selectedQuotation && (
-//             <div className="po-empty po-no-print">
-//               <h3>Select a Quotation</h3>
-//               <p>
-//                 Select QNO to automatically display all medicine details.
-//               </p>
-//             </div>
-//           )}
-//         </>
-//       )}
-
-//       {/* PURCHASE ORDER SLIP */}
-//       {orderSlip && (
-//         <div className="po-slip">
-
-//           <div className="po-slip-header">
-//             <h1>MEDICARE</h1>
-//             <h2>PURCHASE ORDER SLIP</h2>
-//             <p>Medicine Distribution Management System</p>
-//           </div>
-
-//           <div className="po-slip-info">
-//             <div>
-//               <p><strong>PO Number:</strong> {orderSlip.poNumber}</p>
-//               <p><strong>Quotation No:</strong> {orderSlip.quotationNo}</p>
-//             </div>
-
-//             <div>
-//               <p><strong>Distributor:</strong> {orderSlip.distributor}</p>
-//               <p><strong>Order Date:</strong> {orderSlip.orderDate}</p>
-//             </div>
-//           </div>
-
-//           <h3>Ordered Medicine Details</h3>
-
-//           <div className="po-table-container">
-//             <table className="po-table">
-//               <thead>
-//                 <tr>
-//                   <th>Product ID</th>
-//                   <th>Product Name</th>
-//                   <th>Rate</th>
-//                   <th>GST</th>
-//                   <th>Quantity</th>
-//                   <th>Amount</th>
-//                   <th>Total</th>
-//                 </tr>
-//               </thead>
-
-//               <tbody>
-//                 {orderSlip.medicines.map((medicine) => (
-//                   <tr key={medicine.productId}>
-//                     <td>{medicine.productId}</td>
-//                     <td>{medicine.productName}</td>
-//                     <td>₹{medicine.rate.toFixed(2)}</td>
-//                     <td>{medicine.gst}%</td>
-//                     <td>{medicine.quantity}</td>
-//                     <td>₹{medicine.amount.toFixed(2)}</td>
-//                     <td>₹{medicine.total.toFixed(2)}</td>
-//                   </tr>
-//                 ))}
-//               </tbody>
-//             </table>
-//           </div>
-
-//           <div className="po-slip-total">
-//             <p>
-//               Subtotal: <strong>₹{orderSlip.subtotal.toFixed(2)}</strong>
-//             </p>
-
-//             <p>
-//               Total GST: <strong>₹{orderSlip.totalGST.toFixed(2)}</strong>
-//             </p>
-
-//             <h2>
-//               Grand Total: ₹{orderSlip.grandTotal.toFixed(2)}
-//             </h2>
-//           </div>
-
-//           <div className="po-slip-footer">
-//             <p>Thank you for your order!</p>
-//             <p>Authorized Signature: __________________</p>
-//           </div>
-
-//           <div className="po-slip-actions po-no-print">
-//             <button
-//               className="po-submit-btn"
-//               onClick={handlePrint}
-//             >
-//               Print Purchase Order Slip
-//             </button>
-
-//             <button
-//               className="po-back-btn"
-//               onClick={() => {
-//                 setOrderSlip(null);
-//                 setQuantities({});
-//                 setSelectedQNO("");
-//               }}
-//             >
-//               Create New Purchase Order
-//             </button>
-//           </div>
-
-//         </div>
-//       )}
-
-//     </div>
-//   );
-// }
-
-// export default PurchaseOrder;
-
-
-
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import "../../../styles/purchaseOrder/PurchaseOrder.css";
 
@@ -395,278 +12,408 @@ import PurchaseOrderEdit from "./PurchaseOrderEdit";
 
 import Receipt from "../receipt/Receipt";
 
-// Frontend dummy orders
-const dummyOrders = [
-  {
-    poId: 1,
-    poNo: "PO-2026-001",
-    poDate: "2026-12-10",
-    supplierName: "ABC Pharma Distributors",
-    poTotalAmount: 12500,
-    status: "Submitted",
-  },
-  {
-    poId: 2,
-    poNo: "PO-2026-002",
-    poDate: "2026-12-12",
-    supplierName: "XYZ Medical Distributors",
-    poTotalAmount: 18500,
-    status: "Submitted",
-  },
-];
+import {
+  savePurchaseOrder,
+  getAllPurchaseOrders,
+  getPurchaseOrderById,
+  updatePurchaseOrder,
+  deletePurchaseOrder,
+} from "../../../api/purchaseOrderApi";
+
+export const money = (value) =>
+  Number(value ?? 0).toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+  });
+
+export const formatDate = (value) =>
+  value
+    ? new Date(value).toLocaleDateString("en-IN")
+    : "—";
+
+export function calculateOrder(items) {
+  const round = (n) => Number(n.toFixed(2));
+
+  const details = items.map((item) => {
+    const qty = Number(
+      item.purchaseQty ?? item.qty ?? 0
+    );
+
+    const rate = Number(item.rate ?? 0);
+    const gstPercent = Number(item.gstPercent ?? 0);
+    const discountPercent = Number(
+      item.discountPercent ?? 0
+    );
+
+    const grossAmount = round(qty * rate);
+
+    const discountAmount = round(
+      discountPercent > 0
+        ? grossAmount * discountPercent / 100
+        : Number(item.discountAmount ?? 0)
+    );
+
+    const taxableAmount = round(
+      grossAmount - discountAmount
+    );
+
+    const taxAmount = round(
+      taxableAmount * gstPercent / 100
+    );
+
+    return {
+      quotationDetailId: item.quotationDetailId ?? null,
+      productId: Number(item.productId),
+      productName: item.productName,
+      qty,
+      freeQty: Number(item.freeQty ?? 0),
+      rate,
+      gstPercent,
+      discountPercent,
+      grossAmount,
+      discountAmount,
+      taxableAmount,
+      taxAmount,
+      amount: round(taxableAmount + taxAmount),
+    };
+  });
+
+  const sum = (key) =>
+    round(details.reduce((total, item) => total + item[key], 0));
+
+  const poGrossAmount = sum("grossAmount");
+  const poDiscountAmount = sum("discountAmount");
+  const poTaxAmount = sum("taxAmount");
+
+  const net = round(
+    poGrossAmount - poDiscountAmount + poTaxAmount
+  );
+
+  const poRoundOff = round(Math.round(net) - net);
+
+  return {
+    details,
+    poGrossAmount,
+    poDiscountAmount,
+    poTaxAmount,
+    poRoundOff,
+    poTotalAmount: round(net + poRoundOff),
+  };
+}
+
+function formatOrder(order) {
+  return {
+    ...order,
+    status: order.poStatus ?? order.status ?? "Draft",
+    remarks: order.poRemarks ?? "",
+    totalAmount: order.poTotalAmount ?? 0,
+    medicines: (order.details ?? order.medicines ?? []).map(
+      (item) => ({
+        ...item,
+        purchaseQty: item.qty ?? item.purchaseQty,
+      })
+    ),
+    termsAndConditions: order.termsAndConditions ?? [],
+  };
+}
 
 function PurchaseOrder() {
-  const [currentPage, setCurrentPage] = useState("list");
-
+  const [page, setPage] = useState("list");
+  const [orders, setOrders] = useState([]);
   const [quotation, setQuotation] = useState(null);
-  const [selectedMedicines, setSelectedMedicines] = useState([]);
-  const [selectedPurchaseOrder, setSelectedPurchaseOrder] = useState(null);
+  const [medicines, setMedicines] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
-  const [orders, setOrders] = useState(dummyOrders);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  // =================================
-  // CREATE NEW PURCHASE ORDER
-  // =================================
+  const showError = (err) => {
+    setError(
+      err.response?.data?.message ||
+      err.message ||
+      "Something went wrong."
+    );
+  };
 
-  const handleCreate = () => {
+  const loadOrders = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await getAllPurchaseOrders();
+
+      const data = Array.isArray(response)
+        ? response
+        : response?.value;
+
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid order list response.");
+      }
+
+      setOrders(data.map(formatOrder));
+    } catch (err) {
+      showError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const backToList = () => {
+    setError("");
+    setPage("list");
+    loadOrders();
+  };
+
+  const createOrder = () => {
+    setError("");
     setQuotation(null);
-    setSelectedMedicines([]);
-    setSelectedPurchaseOrder(null);
-    setCurrentPage("create");
+    setMedicines([]);
+    setSelectedOrder(null);
+    setPage("create");
   };
 
-  // =================================
-  // QUOTATION
-  // =================================
-
-  const handleQuotationNext = (quotationData) => {
-    setQuotation(quotationData);
-    setSelectedMedicines([]);
-    setCurrentPage("medicines");
+  const quotationNext = (data) => {
+    setQuotation(data);
+    setMedicines([]);
+    setPage("medicines");
   };
 
-  const handleMedicineBack = () => {
-    setCurrentPage("create");
+  const medicineNext = (items) => {
+    setMedicines(items);
+    setPage("review");
   };
 
-  // =================================
-  // MEDICINE SELECTION
-  // =================================
+  const validateItems = (items) => {
+    if (!items?.length) {
+      throw new Error("Select at least one medicine.");
+    }
 
-  const handleMedicineNext = (medicines) => {
-    setSelectedMedicines(medicines);
-    setCurrentPage("review");
+    items.forEach((item) => {
+      const qty = Number(item.purchaseQty ?? item.qty);
+
+      if (!Number.isSafeInteger(Number(item.productId)) ||
+          Number(item.productId) <= 0) {
+        throw new Error("Invalid product ID.");
+      }
+
+      if (!Number.isFinite(qty) || qty <= 0) {
+        throw new Error("Invalid medicine quantity.");
+      }
+
+      if (
+        item.remainingQty != null &&
+        qty > Number(item.remainingQty)
+      ) {
+        throw new Error(
+          `Quantity exceeds remaining quantity: ${item.productName}`
+        );
+      }
+    });
   };
 
-  const handleReviewBack = () => {
-    setCurrentPage("medicines");
+  const submitOrder = async (data) => {
+    if (saving) return;
+
+    try {
+      setSaving(true);
+      setError("");
+
+      validateItems(medicines);
+
+      const payload = {
+        ...data,
+        quotationId: quotation.quotationId,
+        quotationNo: quotation.quotationNo,
+        supplierId: Number(quotation.distributorId),
+        supplierName: quotation.distributor,
+        retailerId: Number(quotation.retailerId),
+        ...calculateOrder(medicines),
+      };
+
+      const response = await savePurchaseOrder(payload);
+
+      if (!response?.poId) {
+        throw new Error("Invalid save response.");
+      }
+
+      setSelectedOrder(formatOrder(response));
+      setPage("success");
+    } catch (err) {
+      showError(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // =================================
-  // SUBMIT PURCHASE ORDER
-  // =================================
+  const openOrder = async (order, nextPage) => {
+    try {
+      setLoading(true);
+      setError("");
 
-  const handleSubmit = (purchaseOrderData) => {
-    const newOrder = {
-      ...purchaseOrderData,
-      poId: Date.now(),
-      status: "Submitted",
-      poDate:
-        purchaseOrderData.poDate ||
-        new Date().toISOString().split("T")[0],
-    };
+      const id =
+        typeof order === "object" ? order.poId : order;
 
-    setOrders((prev) => [newOrder, ...prev]);
+      const response = await getPurchaseOrderById(id);
 
-    setSelectedPurchaseOrder(newOrder);
-
-    setCurrentPage("success");
+      setSelectedOrder(formatOrder(response));
+      setPage(nextPage);
+    } catch (err) {
+      showError(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // =================================
-  // VIEW PURCHASE ORDER FROM LIST
-  // =================================
+  const updateOrder = async (data) => {
+    if (saving) return;
 
-  const handleView = (poId) => {
-    const order = orders.find(
-      (item) => item.poId === poId
-    );
+    try {
+      setSaving(true);
+      setError("");
 
-    if (!order) {
-      alert("Purchase Order not found.");
+      validateItems(data.medicines);
+
+      const payload = {
+        poNo: selectedOrder.poNo,
+        poDate: selectedOrder.poDate,
+        supplierId: selectedOrder.supplierId,
+        supplierName: selectedOrder.supplierName,
+        quotationId: selectedOrder.quotationId,
+        quotationNo: selectedOrder.quotationNo,
+        retailerId: selectedOrder.retailerId,
+        poRemarks: data.poRemarks,
+        termsAndConditions: data.termsAndConditions,
+        ...calculateOrder(data.medicines),
+      };
+
+      const response = await updatePurchaseOrder(
+        selectedOrder.poId,
+        payload
+      );
+
+      setSelectedOrder(formatOrder(response));
+      setPage("view");
+    } catch (err) {
+      showError(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removeOrder = async (order) => {
+    if (!window.confirm("Delete this purchase order?")) {
       return;
     }
 
-    setSelectedPurchaseOrder(order);
-    setCurrentPage("view");
-  };
+    try {
+      setLoading(true);
+      setError("");
 
-  // =================================
-  // EDIT PURCHASE ORDER
-  // =================================
-
-  const handleEdit = (poId) => {
-    const order = orders.find(
-      (item) => item.poId === poId
-    );
-
-    if (!order) {
-      alert("Purchase Order not found.");
-      return;
+      await deletePurchaseOrder(order.poId);
+      setPage("list");
+      await loadOrders();
+    } catch (err) {
+      showError(err);
+    } finally {
+      setLoading(false);
     }
-
-    setSelectedPurchaseOrder(order);
-    setCurrentPage("edit");
-  };
-
-  // =================================
-  // UPDATE PURCHASE ORDER
-  // =================================
-
-  const handleUpdatePurchaseOrder = (updatedOrder) => {
-    setOrders((prevOrders) =>
-      prevOrders.map((order) =>
-        order.poId === updatedOrder.poId
-          ? { ...order, ...updatedOrder }
-          : order
-      )
-    );
-
-    setSelectedPurchaseOrder(updatedOrder);
-    setCurrentPage("view");
-  };
-
-  // =================================
-  // SUCCESS PAGE NAVIGATION
-  // =================================
-
-  // View the newly created PO
-  const handleSuccessView = () => {
-    setCurrentPage("view");
-  };
-
-  // Back to Review Page without clearing information
-  const handleSuccessBack = () => {
-    setCurrentPage("review");
-  };
-
-  // =================================
-  // RECEIPT NAVIGATION
-  // =================================
-
-  const handleCreateReceipt = () => {
-    if (!selectedPurchaseOrder) {
-      alert("Please select a Purchase Order first.");
-      return;
-    }
-
-    setCurrentPage("receipt");
-  };
-
-  // Return from Receipt to Success Page
-  const handleReceiptBack = () => {
-    setCurrentPage("success");
-  };
-
-  // =================================
-  // VIEW PAGE BACK
-  // =================================
-
-  // Return from View PO to Success Page
-  const handleViewBack = () => {
-    setCurrentPage("success");
-  };
-
-  // =================================
-  // BACK TO PURCHASE ORDER LIST
-  // =================================
-
-  const handleBackToList = () => {
-    setCurrentPage("list");
-    setQuotation(null);
-    setSelectedMedicines([]);
-    setSelectedPurchaseOrder(null);
   };
 
   return (
-    <div className="purchase-order-module">
-      <div className="purchase-order-content">
+    <main className="purchase-order-container">
 
-        {/* PURCHASE ORDER LIST */}
-        {currentPage === "list" && (
-          <PurchaseOrderList
-            orders={orders}
-            onCreate={handleCreate}
-            onView={handleView}
-            onEdit={handleEdit}
-          />
-        )}
+      {error && (
+        <div className="po-alert po-alert-error">
+          {error}
+        </div>
+      )}
 
-        {/* CREATE PURCHASE ORDER */}
-        {currentPage === "create" && (
-          <CreatePurchaseOrder
-            onNext={handleQuotationNext}
-            onCancel={handleBackToList}
-          />
-        )}
+      {loading && (
+        <div className="po-alert">
+          Loading purchase orders...
+        </div>
+      )}
 
-        {/* SELECT MEDICINES */}
-        {currentPage === "medicines" && (
-          <SelectPurchaseOrderMedicines
-            medicines={quotation?.medicines || []}
-            onBack={handleMedicineBack}
-            onNext={handleMedicineNext}
-          />
-        )}
+      {page === "list" && (
+        <PurchaseOrderList
+          orders={orders}
+          loading={loading}
+          onCreate={createOrder}
+          onRefresh={loadOrders}
+          onView={(order) => openOrder(order, "view")}
+          onEdit={(order) => openOrder(order, "edit")}
+          onDelete={removeOrder}
+        />
+      )}
 
-        {/* REVIEW PURCHASE ORDER */}
-        {currentPage === "review" && (
-          <ReviewPurchaseOrder
-            quotation={quotation}
-            selectedMedicines={selectedMedicines}
-            onBack={handleReviewBack}
-            onSubmit={handleSubmit}
-          />
-        )}
+      {page === "create" && (
+        <CreatePurchaseOrder
+          initialQuotation={quotation}
+          onNext={quotationNext}
+          onCancel={backToList}
+        />
+      )}
 
-        {/* PURCHASE ORDER SUCCESS */}
-        {currentPage === "success" && (
-          <PurchaseOrderSuccess
-            purchaseOrder={selectedPurchaseOrder}
-            onView={handleSuccessView}
-            onBack={handleSuccessBack}
-            onCreateReceipt={handleCreateReceipt}
-            onCreateNew={handleCreate}
-          />
-        )}
+      {page === "medicines" && (
+        <SelectPurchaseOrderMedicines
+          quotation={quotation}
+          medicines={quotation?.medicines ?? []}
+          selectedMedicines={medicines}
+          onBack={() => setPage("create")}
+          onNext={medicineNext}
+        />
+      )}
 
-        {/* VIEW PURCHASE ORDER */}
-        {currentPage === "view" && (
-          <ViewPurchaseOrder
-            purchaseOrder={selectedPurchaseOrder}
-            onBack={handleViewBack}
-          />
-        )}
+      {page === "review" && (
+        <ReviewPurchaseOrder
+          quotation={quotation}
+          selectedMedicines={medicines}
+          saving={saving}
+          onBack={() => setPage("medicines")}
+          onSubmit={submitOrder}
+        />
+      )}
 
-        {/* EDIT PURCHASE ORDER */}
-        {currentPage === "edit" && (
-          <PurchaseOrderEdit
-            purchaseOrder={selectedPurchaseOrder}
-            onBack={handleBackToList}
-            onUpdate={handleUpdatePurchaseOrder}
-          />
-        )}
+      {page === "success" && selectedOrder && (
+        <PurchaseOrderSuccess
+          purchaseOrder={selectedOrder}
+          onBack={backToList}
+          onCreateNew={createOrder}
+          onView={() => setPage("view")}
+          onCreateReceipt={() => setPage("receipt")}
+        />
+      )}
 
-        {/* CREATE GOODS RECEIPT */}
-        {currentPage === "receipt" && (
-          <Receipt
-            purchaseOrder={selectedPurchaseOrder}
-            onBack={handleReceiptBack}
-          />
-        )}
+      {page === "view" && selectedOrder && (
+        <ViewPurchaseOrder
+          purchaseOrder={selectedOrder}
+          onBack={backToList}
+          onEdit={() => setPage("edit")}
+        />
+      )}
 
-      </div>
-    </div>
+      {page === "edit" && selectedOrder && (
+        <PurchaseOrderEdit
+          purchaseOrder={selectedOrder}
+          saving={saving}
+          onBack={() => setPage("view")}
+          onUpdate={updateOrder}
+        />
+      )}
+
+      {page === "receipt" && selectedOrder && (
+        <Receipt
+          purchaseOrder={selectedOrder}
+          onBack={() => setPage("success")}
+        />
+      )}
+
+    </main>
   );
 }
 

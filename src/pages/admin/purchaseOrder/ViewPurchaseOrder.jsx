@@ -1,183 +1,148 @@
+import { ArrowLeft, Printer, Pencil } from "lucide-react";
+
+import { money, formatDate } from "./PurchaseOrder";
 
 import "../../../styles/purchaseOrder/ViewPurchaseOrder.css";
 
-function ViewPurchaseOrder({ purchaseOrder = null, onBack }) {
-  const po = purchaseOrder;
+function ViewPurchaseOrder({
+  purchaseOrder,
+  onBack,
+  onEdit,
+}) {
+  const order = purchaseOrder;
 
-  if (!po) {
-    return (
-      <div className="po-page">
-        <div className="po-review-card">
-          <h3>Purchase Order Not Found</h3>
-          <p>No purchase order details are available.</p>
-          <button className="po-back-btn" onClick={onBack}>
-            Back
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const formatAmount = (amount) =>
-    Number(amount || 0).toFixed(2);
-
-  const handlePrint = () => {
-    window.print();
-  };
+  const items = order.details ?? order.medicines ?? [];
 
   return (
     <div className="po-page po-view-page">
-      <div className="po-view-toolbar no-print">
+
+      <header className="po-heading po-no-print">
+        <div>
+          <span className="po-eyebrow">
+            PURCHASE ORDER DOCUMENT
+          </span>
+          <h1>View Purchase Order</h1>
+          <p>{order.poNo}</p>
+        </div>
+
         <button className="po-back-btn" onClick={onBack}>
+          <ArrowLeft size={18} />
           Back
         </button>
+      </header>
 
-        <button className="po-print-btn" onClick={handlePrint}>
-          Print Purchase Order
-        </button>
-      </div>
+      <article className="po-card po-slip">
 
-      <div className="po-print-document">
-        <div className="po-document-header">
-          <div>
-            <h1>MEDICARE</h1>
-            <p>Medicine Retail Management System</p>
-            <span>Purchase Order Document</span>
-          </div>
-
-          <div className="po-document-status">
-            <span>Purchase Order</span>
-            <strong>{po.poNo || "Not Available"}</strong>
-            <span className="po-status-label">
-              {po.poStatus || "Draft"}
-            </span>
-          </div>
+        <div className="po-slip-header">
+          <h1>MEDICARE</h1>
+          <p>Better Health · Brighter Tomorrow</p>
+          <h2>Purchase Order</h2>
         </div>
 
-        <div className="po-document-divider" />
-
-        <div className="po-document-info">
-          <div>
-            <h3>Supplier Details</h3>
-            <p>
-              <strong>Name:</strong>{" "}
-              {po.supplierName || "Not Available"}
-            </p>
-            <p>
-              <strong>Supplier ID:</strong>{" "}
-              {po.supplierId || "Not Available"}
-            </p>
-          </div>
-
-          <div>
-            <h3>Order Details</h3>
-            <p>
-              <strong>PO Number:</strong> {po.poNo || "-"}
-            </p>
-            <p>
-              <strong>PO Date:</strong> {po.poDate || "-"}
-            </p>
-            <p>
-              <strong>Quotation Number:</strong>{" "}
-              {po.quotationNo || "-"}
-            </p>
-          </div>
+        <div className="po-slip-info">
+          {[
+            ["PO Number", order.poNo],
+            ["Quotation Number", order.quotationNo],
+            ["Date", formatDate(order.poDate)],
+            ["Supplier", order.supplierName],
+            ["Supplier ID", order.supplierId],
+            ["Status", order.status ?? order.poStatus],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <span>{label}</span>
+              <strong>{value ?? "—"}</strong>
+            </div>
+          ))}
         </div>
 
-        <div className="po-document-table-wrapper">
-          <table className="po-document-table">
+        <div className="po-table-container">
+          <table className="po-table">
             <thead>
               <tr>
                 <th>Sr.</th>
-                <th>Medicine Name</th>
+                <th>Medicine</th>
                 <th>Qty</th>
-                <th>Free Qty</th>
                 <th>Rate</th>
-                <th>Discount</th>
                 <th>GST</th>
                 <th>Amount</th>
               </tr>
             </thead>
 
             <tbody>
-              {(po.details || []).map((item, index) => (
-                <tr key={item.poDetailId || item.productId || index}>
+              {items.map((item, index) => (
+                <tr key={index}>
                   <td>{index + 1}</td>
-                  <td>{item.productName || "-"}</td>
-                  <td>{item.qty || 0}</td>
-                  <td>{item.freeQty || 0}</td>
-                  <td>₹{formatAmount(item.rate)}</td>
-                  <td>{item.discountPercent || 0}%</td>
-                  <td>{item.gstPercent || 0}%</td>
-                  <td>₹{formatAmount(item.amount)}</td>
+                  <td>{item.productName}</td>
+                  <td>{item.qty ?? item.purchaseQty}</td>
+                  <td>{money(item.rate)}</td>
+                  <td>{item.gstPercent}%</td>
+                  <td>{money(item.amount)}</td>
                 </tr>
               ))}
-
-              {(!po.details || po.details.length === 0) && (
-                <tr>
-                  <td colSpan="8">No medicine details found.</td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
 
-        <div className="po-document-bottom">
-          <div className="po-document-terms">
-            <h3>Terms & Conditions</h3>
+        <div className="po-slip-total">
+          {[
+            ["Gross Amount", order.poGrossAmount],
+            ["Discount", order.poDiscountAmount],
+            ["Tax Amount", order.poTaxAmount],
+            ["Round Off", order.poRoundOff],
+            ["Grand Total", order.poTotalAmount],
+          ].map(([label, value]) => (
+            <div className="po-total-row" key={label}>
+              <span>{label}</span>
+              <strong>{money(value)}</strong>
+            </div>
+          ))}
+        </div>
 
-            {(po.termsAndConditions || []).map((term, index) => (
-              <p key={term.poTcId || term.tcNo || index}>
-                <strong>{term.tcNo || `${index + 1}.`}</strong>{" "}
-                {term.tcDescription}
+        <div className="po-slip-remarks">
+          <h3>Remarks</h3>
+          <p>{order.poRemarks || "—"}</p>
+
+          <h3>Terms & Conditions</h3>
+
+          {(order.termsAndConditions ?? []).map(
+            (term, index) => (
+              <p key={index}>
+                {index + 1}. {
+                  typeof term === "string"
+                    ? term
+                    : term.tcDescription
+                }
               </p>
-            ))}
-
-            {(!po.termsAndConditions ||
-              po.termsAndConditions.length === 0) && (
-              <p>No terms and conditions available.</p>
-            )}
-
-            <h3>Remarks</h3>
-            <p>{po.poRemarks || "No remarks."}</p>
-          </div>
-
-          <div className="po-document-total">
-            <div>
-              <span>Gross Amount</span>
-              <strong>₹{formatAmount(po.poGrossAmount)}</strong>
-            </div>
-
-            <div>
-              <span>Discount</span>
-              <strong>₹{formatAmount(po.poDiscountAmount)}</strong>
-            </div>
-
-            <div>
-              <span>GST Amount</span>
-              <strong>₹{formatAmount(po.poTaxAmount)}</strong>
-            </div>
-
-            <div>
-              <span>Round Off</span>
-              <strong>₹{formatAmount(po.poRoundOff)}</strong>
-            </div>
-
-            <div className="po-document-grand-total">
-              <span>Grand Total</span>
-              <strong>₹{formatAmount(po.poTotalAmount)}</strong>
-            </div>
-          </div>
+            )
+          )}
         </div>
 
-        <div className="po-document-footer">
-          <p>Thank you for your business.</p>
-          <div>
-            <span>Authorized Signature</span>
-            <div className="po-signature-line" />
-          </div>
+        <div className="po-slip-footer">
+          <span>Prepared By: __________________</span>
+          <span>Authorized Signature: __________________</span>
         </div>
+
+      </article>
+
+      <div className="po-actions po-no-print">
+        <button
+          className="po-btn"
+          disabled={order.status !== "Draft"}
+          onClick={onEdit}
+        >
+          <Pencil size={18} />
+          Edit Order
+        </button>
+
+        <button
+          className="po-primary-btn"
+          onClick={() => window.print()}
+        >
+          <Printer size={18} />
+          Print Purchase Order
+        </button>
       </div>
+
     </div>
   );
 }

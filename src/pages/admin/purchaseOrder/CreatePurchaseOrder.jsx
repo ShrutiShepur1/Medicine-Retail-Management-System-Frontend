@@ -1,184 +1,173 @@
-
 import { useState } from "react";
+
+import {
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  FileText,
+  Building2,
+  Store,
+  Pill,
+  CheckCircle,
+} from "lucide-react";
+
+import { getQuotationByNo } from "../../../api/quotationApi";
+import { money, formatDate } from "./PurchaseOrder";
+
 import "../../../styles/purchaseOrder/CreatePurchaseOrder.css";
 
-// ================= DUMMY QUOTATION DATA =================
+function CreatePurchaseOrder({
+  initialQuotation,
+  onNext,
+  onCancel,
+}) {
+  const [quotationNo, setQuotationNo] = useState(
+    initialQuotation?.quotationNo ?? ""
+  );
 
-const dummyQuotations = [
-  {
-    quotationNo: "QNO-2026-001",
-    quotationDate: "2026-12-10",
-    validTillDate: "2026-12-30",
-    status: "Approved",
-    customerId: "CUS001",
-    retailerId: "RET001",
-    distributorId: "DIS001",
-    distributor: "ABC Pharma Distributors",
-    medicines: [
-      {
-        productId: "MED001",
-        productName: "Paracetamol 500mg",
-        quotedQty: 100,
-        alreadyOrderedQty: 20,
-        rate: 25,
-        discountPercent: 5,
-        gstPercent: 12,
-      },
-      {
-        productId: "MED002",
-        productName: "Amoxicillin 500mg",
-        quotedQty: 80,
-        alreadyOrderedQty: 10,
-        rate: 85,
-        discountPercent: 2,
-        gstPercent: 12,
-      },
-      {
-        productId: "MED003",
-        productName: "Vitamin C 1000mg",
-        quotedQty: 60,
-        alreadyOrderedQty: 0,
-        rate: 120,
-        discountPercent: 0,
-        gstPercent: 5,
-      },
-    ],
-  },
+  const [quotation, setQuotation] = useState(
+    initialQuotation ?? null
+  );
 
-  {
-    quotationNo: "QNO-2026-002",
-    quotationDate: "2026-12-12",
-    validTillDate: "2026-12-31",
-    status: "Approved",
-    customerId: "CUS002",
-    retailerId: "RET002",
-    distributorId: "DIS002",
-    distributor: "XYZ Medical Distributors",
-    medicines: [
-      {
-        productId: "MED004",
-        productName: "Ibuprofen 400mg",
-        quotedQty: 100,
-        alreadyOrderedQty: 0,
-        rate: 35,
-        discountPercent: 5,
-        gstPercent: 12,
-      },
-      {
-        productId: "MED005",
-        productName: "Cetirizine 10mg",
-        quotedQty: 50,
-        alreadyOrderedQty: 5,
-        rate: 45,
-        discountPercent: 3,
-        gstPercent: 5,
-      },
-    ],
-  },
-];
-
-// ================= CREATE PURCHASE ORDER =================
-
-function CreatePurchaseOrder({ onNext, onCancel }) {
-  const [quotationNo, setQuotationNo] = useState("");
-  const [quotation, setQuotation] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Search quotation
-  const handleFetchQuotation = () => {
+  const searchQuotation = async (event) => {
+    event.preventDefault();
+
     if (!quotationNo.trim()) {
-      setQuotation(null);
       setError("Please enter quotation number.");
       return;
     }
 
-    const foundQuotation = dummyQuotations.find(
-      (item) =>
-        item.quotationNo.toLowerCase() ===
-        quotationNo.trim().toLowerCase()
+    try {
+      setLoading(true);
+      setError("");
+      setQuotation(null);
+
+      const data = await getQuotationByNo(
+        quotationNo.trim()
+      );
+
+      if (!data?.quotationId) {
+        throw new Error("Quotation not found.");
+      }
+
+      if (data.status !== "Approved") {
+        throw new Error("Quotation is not approved.");
+      }
+
+      const medicines = (data.medicines ?? []).map(
+        (item) => ({
+          ...item,
+          quotedQty: Number(item.quotedQty ?? 0),
+          alreadyOrderedQty: Number(
+            item.alreadyOrderedQty ?? 0
+          ),
+          remainingQty: Math.max(
+            0,
+            Number(item.quotedQty ?? 0) -
+            Number(item.alreadyOrderedQty ?? 0)
+          ),
+        })
+      );
+
+      setQuotation({
+        ...data,
+        medicines,
+      });
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Unable to fetch quotation."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const medicines = quotation?.medicines ?? [];
+
+  const available = medicines.filter(
+    (item) => item.remainingQty > 0
+  );
+
+  const total = (key) =>
+    medicines.reduce(
+      (sum, item) => sum + Number(item[key] ?? 0),
+      0
     );
 
-    if (!foundQuotation) {
-      setQuotation(null);
-      setError("Quotation not found. Please check the quotation number.");
-      return;
-    }
-
-    setQuotation(foundQuotation);
-    setError("");
-  };
-
-  // Continue to medicines page
-  const handleNext = () => {
-    if (!quotation) {
-      setError("Please search and select a valid quotation.");
-      return;
-    }
-
-    onNext?.(quotation);
-  };
+  const field = (label, value) => (
+    <div className="po-field">
+      <label>{label}</label>
+      <input
+        readOnly
+        aria-label={label}
+        value={value ?? "Not available"}
+      />
+    </div>
+  );
 
   return (
-    <div className="po-page">
+    <div className="po-page po-create-page">
 
-      {/* PAGE HEADER */}
-      <section className="po-heading">
+      <header className="po-heading">
         <div>
-          <span className="po-eyebrow">PURCHASE MANAGEMENT</span>
+          <span className="po-eyebrow">
+            MEDICARE / PURCHASE MANAGEMENT
+          </span>
+
           <h1>Create Purchase Order</h1>
-          <p>Enter quotation number to start a new purchase order.</p>
+
+          <p>
+            Create a purchase order from an approved quotation.
+          </p>
         </div>
 
         <button className="po-back-btn" onClick={onCancel}>
-          ← Back
+          <ArrowLeft size={18} />
+          Back to Orders
         </button>
-      </section>
+      </header>
 
-      {/* STEP INDICATOR */}
-      <div className="po-step-card">
-
-        <div className="po-step active">
-          <span>1</span>
-          <p>Quotation Details</p>
-        </div>
-
-        <div className="po-step-line"></div>
-
-        <div className="po-step">
-          <span>2</span>
-          <p>Select Medicines</p>
-        </div>
-
-        <div className="po-step-line"></div>
-
-        <div className="po-step">
-          <span>3</span>
-          <p>Review & Submit</p>
-        </div>
-
-        <div className="po-step-line"></div>
-
-        <div className="po-step">
-          <span>4</span>
-          <p>Confirmation</p>
-        </div>
-
+      <div className="po-progress">
+        {["Quotation", "Medicines", "Review", "Complete"]
+          .map((step, index) => (
+            <div
+              key={step}
+              className={
+                index === 0
+                  ? "po-step po-step-active"
+                  : "po-step"
+              }
+            >
+              <div className="po-step-number">
+                {index + 1}
+              </div>
+              {step}
+            </div>
+          ))}
       </div>
 
-      {/* QUOTATION SEARCH */}
       <section className="po-card">
+        <h2><Search size={22} /> Search Quotation</h2>
 
-        <h2>Quotation Information</h2>
-
-        <div className="po-quotation-search">
-
+        <form
+          className="po-search-form"
+          onSubmit={searchQuotation}
+        >
           <div className="po-field">
-            <label>Quotation Number *</label>
+            <label htmlFor="quotationNo">
+              Quotation Number
+            </label>
 
             <input
-              type="text"
-              placeholder="Example: QNO-2026-001"
+              id="quotationNo"
+              placeholder="Enter quotation number"
               value={quotationNo}
+              disabled={loading}
               onChange={(e) => {
                 setQuotationNo(e.target.value);
                 setQuotation(null);
@@ -188,176 +177,178 @@ function CreatePurchaseOrder({ onNext, onCancel }) {
           </div>
 
           <button
-            className="po-fetch-btn"
-            onClick={handleFetchQuotation}
+            className="po-primary-btn"
+            type="submit"
+            disabled={loading}
           >
-            Search Quotation
+            <Search size={18} />
+            {loading ? "Searching..." : "Search Quotation"}
           </button>
-
-        </div>
+        </form>
 
         {error && (
-          <p className="po-error-message">
+          <div className="po-alert po-alert-error">
             {error}
-          </p>
+          </div>
         )}
 
-        <p className="po-helper-text">
-          Demo quotation numbers: QNO-2026-001, QNO-2026-002
-        </p>
-
+        {quotation && (
+          <div className="po-alert po-alert-success">
+            <CheckCircle size={16} />
+            {" "}Approved quotation fetched successfully.
+          </div>
+        )}
       </section>
 
-      {/* QUOTATION DETAILS */}
-      <section className="po-card">
-
-        <h2>Quotation Details</h2>
-
-        <div className="po-form-grid">
-
-          <div className="po-field">
-            <label>Quotation Date</label>
-            <input
-              type="text"
-              readOnly
-              placeholder="Fetched from quotation"
-              value={quotation?.quotationDate || ""}
-            />
-          </div>
-
-          <div className="po-field">
-            <label>Valid Till Date</label>
-            <input
-              type="text"
-              readOnly
-              placeholder="Fetched from quotation"
-              value={quotation?.validTillDate || ""}
-            />
-          </div>
-
-          <div className="po-field">
-            <label>Quotation Status</label>
-            <input
-              type="text"
-              readOnly
-              placeholder="Fetched from quotation"
-              value={quotation?.status || ""}
-            />
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* RETAILER AND DISTRIBUTOR */}
-      <section className="po-card">
-
-        <h2>Retailer & Distributor Information</h2>
-
-        <div className="po-form-grid">
-
-          <div className="po-field">
-            <label>Customer ID</label>
-            <input
-              type="text"
-              readOnly
-              value={quotation?.customerId || ""}
-              placeholder="Fetched from quotation"
-            />
-          </div>
-
-          <div className="po-field">
-            <label>Distributor ID</label>
-            <input
-              type="text"
-              readOnly
-              value={quotation?.distributorId || ""}
-              placeholder="Fetched from quotation"
-            />
-          </div>
-
-          <div className="po-field">
-            <label>Retailer ID</label>
-            <input
-              type="text"
-              readOnly
-              value={quotation?.retailerId || ""}
-              placeholder="Fetched from quotation"
-            />
-          </div>
-
-          <div className="po-field">
-            <label>Distributor Name</label>
-            <input
-              type="text"
-              readOnly
-              value={quotation?.distributor || ""}
-              placeholder="Fetched from quotation"
-            />
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* QUOTATION MEDICINE SUMMARY */}
       {quotation && (
-        <section className="po-card">
+        <>
+          <div className="po-summary-grid">
+            <div className="po-summary-card">
+              <span>Total Quoted Quantity</span>
+              <strong>{total("quotedQty")}</strong>
+            </div>
 
-          <h2>Quotation Medicine Summary</h2>
+            <div className="po-summary-card">
+              <span>Already Ordered</span>
+              <strong>{total("alreadyOrderedQty")}</strong>
+            </div>
 
-          <div className="po-table-container">
-            <table className="po-table">
-
-              <thead>
-                <tr>
-                  <th>Medicine</th>
-                  <th>Quoted Qty</th>
-                  <th>Already Ordered</th>
-                  <th>Remaining Qty</th>
-                  <th>Rate</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {quotation.medicines.map((medicine) => (
-                  <tr key={medicine.productId}>
-                    <td>{medicine.productName}</td>
-                    <td>{medicine.quotedQty}</td>
-                    <td>{medicine.alreadyOrderedQty}</td>
-                    <td>
-                      {medicine.quotedQty -
-                        medicine.alreadyOrderedQty}
-                    </td>
-                    <td>₹{medicine.rate.toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-
-            </table>
+            <div className="po-summary-card">
+              <span>Remaining Quantity</span>
+              <strong className="po-green">
+                {total("remainingQty")}
+              </strong>
+            </div>
           </div>
 
-        </section>
+          <section className="po-card">
+            <h2><FileText /> Quotation Information</h2>
+
+            <div className="po-form-grid">
+              {field("Quotation ID", quotation.quotationId)}
+              {field("Quotation Number", quotation.quotationNo)}
+              {field("Quotation Date", formatDate(quotation.quotationDate))}
+              {field("Valid Till", formatDate(quotation.validTillDate))}
+              {field("Status", quotation.status)}
+              {field("Customer Name", quotation.customerName)}
+            </div>
+          </section>
+
+          <section className="po-card">
+            <h2><Building2 /> Supplier Details</h2>
+
+            <div className="po-form-grid">
+              {field("Supplier ID", quotation.distributorId)}
+              {field("Supplier Name", quotation.distributor)}
+              {field("Contact Number", quotation.contactNumber)}
+              {field("Email", quotation.email)}
+              {field("GST Number", quotation.gstin)}
+            </div>
+          </section>
+
+          <section className="po-card">
+            <h2><Store /> Retailer Details</h2>
+
+            <div className="po-form-grid">
+              {field("Retailer ID", quotation.retailerId)}
+              {field("Retailer Name", quotation.retailer)}
+              {field("Billing Address", quotation.billingAddress)}
+              {field("Shipping Address", quotation.shippingAddress)}
+            </div>
+          </section>
+
+          <section className="po-card">
+            <h2><Pill /> Quotation Medicines</h2>
+
+            <div className="po-product-grid">
+              {medicines.map((item) => (
+                <article
+                  className="po-product-card"
+                  key={item.quotationDetailId}
+                >
+                  <div className="po-product-header">
+                    <div className="po-product-icon">
+                      <Pill size={28} />
+                    </div>
+
+                    <div>
+                      <h3>{item.productName}</h3>
+                      <p>{item.productCode}</p>
+                    </div>
+                  </div>
+
+                  <div className="po-product-stats">
+                    <div>
+                      <span>Quoted</span>
+                      <strong>{item.quotedQty}</strong>
+                    </div>
+
+                    <div>
+                      <span>Ordered</span>
+                      <strong>{item.alreadyOrderedQty}</strong>
+                    </div>
+
+                    <div>
+                      <span>Remaining</span>
+                      <strong className="po-green">
+                        {item.remainingQty}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="po-product-prices">
+                    <div>
+                      <span>Rate</span>
+                      <strong>{money(item.rate)}</strong>
+                    </div>
+
+                    <div>
+                      <span>MRP</span>
+                      <strong>{money(item.mrp)}</strong>
+                    </div>
+
+                    <div>
+                      <span>GST</span>
+                      <strong>{item.gstPercent}%</strong>
+                    </div>
+                  </div>
+
+                  <span className="po-status">
+                    {item.remainingQty > 0
+                      ? "Available to Order"
+                      : "Fully Ordered"}
+                  </span>
+                </article>
+              ))}
+            </div>
+
+            {!medicines.length && (
+              <div className="po-empty">
+                No medicines found.
+              </div>
+            )}
+          </section>
+        </>
       )}
 
-      {/* ACTION BUTTONS */}
-      <div className="po-form-actions">
-
-        <button
-          className="po-back-btn"
-          onClick={onCancel}
-        >
+      <div className="po-actions">
+        <button className="po-back-btn" onClick={onCancel}>
           Cancel
         </button>
 
         <button
-          className="po-submit-btn"
-          disabled={!quotation}
-          onClick={handleNext}
+          className="po-primary-btn"
+          disabled={!quotation || !available.length || loading}
+          onClick={() =>
+            onNext({
+              ...quotation,
+              medicines: available,
+            })
+          }
         >
-          Next: Select Medicines →
+          Next: Select Medicines
+          <ArrowRight size={18} />
         </button>
-
       </div>
 
     </div>
