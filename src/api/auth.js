@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://localhost:8085";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8085";
 
 export async function loginUser(email, password) {
   const response = await fetch(`${API_BASE_URL}/users/login`, {
