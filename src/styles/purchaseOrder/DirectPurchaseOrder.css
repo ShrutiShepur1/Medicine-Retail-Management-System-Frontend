@@ -1,0 +1,95 @@
+/* SEARCH AND PRODUCT SELECTION */
+
+.po-direct-page .po-direct-search,
+.po-direct-page .po-direct-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+/* FORM LABELS */
+
+.po-direct-page .po-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* SECONDARY TEXT */
+
+.po-direct-page .po-direct-muted,
+.po-direct-page .po-direct-table small {
+  color: var(--po-muted);
+  font-size: 12px;
+}
+
+.po-direct-page .po-direct-table small {
+  display: block;
+  margin-top: 4px;
+}
+
+/* TABLE */
+
+.po-direct-page .po-direct-table input {
+  min-width: 86px;
+  max-width: 112px;
+}
+
+/* REMOVE PRODUCT */
+
+.po-direct-page .po-direct-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  background: #401e2c;
+  color: #ff9db2;
+
+  border: 1px solid #784255;
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.po-direct-page .po-direct-remove:hover {
+  border-color: #ff9db2;
+
+  transform: translateY(-2px);
+}
+
+.po-direct-page .po-direct-remove:focus-visible {
+  outline: 2px solid #ff9db2;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 640px) {
+
+  .po-direct-page .po-direct-search,
+  .po-direct-page .po-direct-add {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .po-direct-page .po-direct-remove {
+    transition: none;
+  }
+
+  .po-direct-page .po-direct-remove:hover {
+    transform: none;
+  }
+
+}

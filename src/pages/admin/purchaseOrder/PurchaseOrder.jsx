@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 
 import "../../../styles/purchaseOrder/PurchaseOrder.css";
 
+import PurchaseOrderType from "./PurchaseOrderType";
+import DirectPurchaseOrder from "./DirectPurchaseOrder";
 import PurchaseOrderList from "./PurchaseOrderList";
 import CreatePurchaseOrder from "./CreatePurchaseOrder";
 import SelectPurchaseOrderMedicines from "./SelectPurchaseOrderMedicines";
@@ -31,19 +33,16 @@ export const formatDate = (value) =>
     ? new Date(value).toLocaleDateString("en-IN")
     : "—";
 
+// PURCHASE ORDER CALCULATION
+
 export function calculateOrder(items) {
   const round = (n) => Number(n.toFixed(2));
 
   const details = items.map((item) => {
-    const qty = Number(
-      item.purchaseQty ?? item.qty ?? 0
-    );
-
+    const qty = Number(item.purchaseQty ?? item.qty ?? 0);
     const rate = Number(item.rate ?? 0);
     const gstPercent = Number(item.gstPercent ?? 0);
-    const discountPercent = Number(
-      item.discountPercent ?? 0
-    );
+    const discountPercent = Number(item.discountPercent ?? 0);
 
     const grossAmount = round(qty * rate);
 
@@ -79,7 +78,12 @@ export function calculateOrder(items) {
   });
 
   const sum = (key) =>
-    round(details.reduce((total, item) => total + item[key], 0));
+    round(
+      details.reduce(
+        (total, item) => total + item[key],
+        0
+      )
+    );
 
   const poGrossAmount = sum("grossAmount");
   const poDiscountAmount = sum("discountAmount");
@@ -101,18 +105,25 @@ export function calculateOrder(items) {
   };
 }
 
+// FORMAT PURCHASE ORDER RESPONSE
+
 function formatOrder(order) {
   return {
     ...order,
+
     status: order.poStatus ?? order.status ?? "Draft",
+
     remarks: order.poRemarks ?? "",
+
     totalAmount: order.poTotalAmount ?? 0,
+
     medicines: (order.details ?? order.medicines ?? []).map(
       (item) => ({
         ...item,
         purchaseQty: item.qty ?? item.purchaseQty,
       })
     ),
+
     termsAndConditions: order.termsAndConditions ?? [],
   };
 }
@@ -136,6 +147,8 @@ function PurchaseOrder() {
     );
   };
 
+  // LOAD PURCHASE ORDERS
+
   const loadOrders = async () => {
     try {
       setLoading(true);
@@ -152,6 +165,7 @@ function PurchaseOrder() {
       }
 
       setOrders(data.map(formatOrder));
+
     } catch (err) {
       showError(err);
     } finally {
@@ -163,30 +177,164 @@ function PurchaseOrder() {
     loadOrders();
   }, []);
 
+  // BACK TO LIST
+
   const backToList = () => {
     setError("");
     setPage("list");
     loadOrders();
   };
 
+  // CREATE PURCHASE ORDER
+
   const createOrder = () => {
     setError("");
     setQuotation(null);
     setMedicines([]);
     setSelectedOrder(null);
-    setPage("create");
+    setPage("type");
   };
 
-  const quotationNext = (data) => {
-    setQuotation(data);
+  // BACK TO PURCHASE ORDER TYPE
+
+  const backToType = () => {
+    setError("");
+    setQuotation(null);
     setMedicines([]);
-    setPage("medicines");
+    setPage("type");
   };
+
+  // WITHOUT QUOTATION PURCHASE ORDER
+
+  const directNext = (supplier, items) => {
+    setQuotation({
+      purchaseMode: "DIRECT",
+      quotationId: null,
+      quotationNo: null,
+      distributorId: supplier.supplierId,
+      distributor: supplier.supplierName,
+    });
+
+    setMedicines(items);
+    setError("");
+    setPage("review");
+  };
+
+  // WITH QUOTATION PURCHASE ORDER
+
+  const quotationNext = async (data) => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const savedOrders = await getAllPurchaseOrders();
+
+      const matchingOrders = savedOrders
+        .filter(
+          (order) =>
+            String(order.quotationId) ===
+              String(data.quotationId) &&
+            [
+              "Submitted",
+              "Partially_Received",
+              "Received",
+            ].includes(order.poStatus ?? order.status)
+        )
+        .sort(
+          (a, b) => Number(a.poId) - Number(b.poId)
+        );
+
+      const updatedMedicines = (data.medicines ?? []).map(
+        (item) => {
+          const originalQuotedQty = Number(
+            item.originalQuotedQty ?? item.quotedQty
+          );
+
+          if (
+            !Number.isFinite(originalQuotedQty) ||
+            originalQuotedQty < 0 ||
+            item.quotationDetailId == null
+          ) {
+            throw new Error(
+              "Invalid quotation medicine quantity or ID."
+            );
+          }
+
+          let totalOrderedQty = 0;
+          let latestOrderedQty = 0;
+
+          for (const order of matchingOrders) {
+            const orderDetails =
+              order.details ?? order.medicines ?? [];
+
+            const matchingDetails = orderDetails.filter(
+              (detail) =>
+                String(detail.quotationDetailId) ===
+                String(item.quotationDetailId)
+            );
+
+            if (matchingDetails.length > 0) {
+              latestOrderedQty = matchingDetails.reduce(
+                (total, detail) =>
+                  total +
+                  Number(
+                    detail.qty ??
+                    detail.purchaseQty ??
+                    0
+                  ),
+                0
+              );
+
+              totalOrderedQty += latestOrderedQty;
+            }
+          }
+
+          const remainingQty = Math.max(
+            0,
+            originalQuotedQty - totalOrderedQty
+          );
+
+          const quotedQty = Math.max(
+            0,
+            originalQuotedQty -
+              totalOrderedQty +
+              latestOrderedQty
+          );
+
+          return {
+            ...item,
+            originalQuotedQty,
+            quotedQty,
+            alreadyOrderedQty: latestOrderedQty,
+            remainingQty,
+          };
+        }
+      );
+
+      setQuotation({
+        ...data,
+        purchaseMode: "QUOTATION",
+        medicines: updatedMedicines,
+      });
+
+      setMedicines([]);
+      setPage("medicines");
+
+    } catch (err) {
+      showError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // SELECT MEDICINES
 
   const medicineNext = (items) => {
     setMedicines(items);
     setPage("review");
   };
+
+  // VALIDATE MEDICINES
 
   const validateItems = (items) => {
     if (!items?.length) {
@@ -196,12 +344,14 @@ function PurchaseOrder() {
     items.forEach((item) => {
       const qty = Number(item.purchaseQty ?? item.qty);
 
-      if (!Number.isSafeInteger(Number(item.productId)) ||
-          Number(item.productId) <= 0) {
+      if (
+        !Number.isSafeInteger(Number(item.productId)) ||
+        Number(item.productId) <= 0
+      ) {
         throw new Error("Invalid product ID.");
       }
 
-      if (!Number.isFinite(qty) || qty <= 0) {
+      if (!Number.isSafeInteger(qty) || qty <= 0) {
         throw new Error("Invalid medicine quantity.");
       }
 
@@ -216,6 +366,8 @@ function PurchaseOrder() {
     });
   };
 
+  // SAVE PURCHASE ORDER
+
   const submitOrder = async (data) => {
     if (saving) return;
 
@@ -225,14 +377,32 @@ function PurchaseOrder() {
 
       validateItems(medicines);
 
+      if (
+        !Number.isSafeInteger(Number(quotation?.distributorId)) ||
+        Number(quotation?.distributorId) <= 0
+      ) {
+        throw new Error("Select a valid supplier.");
+      }
+
       const payload = {
         ...data,
-        quotationId: quotation.quotationId,
-        quotationNo: quotation.quotationNo,
+
+        quotationId: quotation.quotationId ?? null,
+
+        quotationNo: quotation.quotationNo ?? null,
+
         supplierId: Number(quotation.distributorId),
+
         supplierName: quotation.distributor,
-        retailerId: Number(quotation.retailerId),
+
+        retailerId:
+          quotation.retailerId == null
+            ? null
+            : Number(quotation.retailerId),
+
         ...calculateOrder(medicines),
+
+        poStatus: "Submitted",
       };
 
       const response = await savePurchaseOrder(payload);
@@ -243,6 +413,7 @@ function PurchaseOrder() {
 
       setSelectedOrder(formatOrder(response));
       setPage("success");
+
     } catch (err) {
       showError(err);
     } finally {
@@ -250,24 +421,31 @@ function PurchaseOrder() {
     }
   };
 
+  // VIEW PURCHASE ORDER
+
   const openOrder = async (order, nextPage) => {
     try {
       setLoading(true);
       setError("");
 
       const id =
-        typeof order === "object" ? order.poId : order;
+        typeof order === "object"
+          ? order.poId
+          : order;
 
       const response = await getPurchaseOrderById(id);
 
       setSelectedOrder(formatOrder(response));
       setPage(nextPage);
+
     } catch (err) {
       showError(err);
     } finally {
       setLoading(false);
     }
   };
+
+  // UPDATE PURCHASE ORDER
 
   const updateOrder = async (data) => {
     if (saving) return;
@@ -288,6 +466,7 @@ function PurchaseOrder() {
         retailerId: selectedOrder.retailerId,
         poRemarks: data.poRemarks,
         termsAndConditions: data.termsAndConditions,
+
         ...calculateOrder(data.medicines),
       };
 
@@ -298,12 +477,15 @@ function PurchaseOrder() {
 
       setSelectedOrder(formatOrder(response));
       setPage("view");
+
     } catch (err) {
       showError(err);
     } finally {
       setSaving(false);
     }
   };
+
+  // DELETE PURCHASE ORDER
 
   const removeOrder = async (order) => {
     if (!window.confirm("Delete this purchase order?")) {
@@ -315,14 +497,19 @@ function PurchaseOrder() {
       setError("");
 
       await deletePurchaseOrder(order.poId);
+
       setPage("list");
+
       await loadOrders();
+
     } catch (err) {
       showError(err);
     } finally {
       setLoading(false);
     }
   };
+
+  // USER INTERFACE
 
   return (
     <main className="purchase-order-container">
@@ -339,6 +526,8 @@ function PurchaseOrder() {
         </div>
       )}
 
+      {/* PURCHASE ORDER LIST */}
+
       {page === "list" && (
         <PurchaseOrderList
           orders={orders}
@@ -351,13 +540,38 @@ function PurchaseOrder() {
         />
       )}
 
+      {/* PURCHASE ORDER TYPE */}
+
+      {page === "type" && (
+        <PurchaseOrderType
+          onCancel={backToList}
+          onQuotation={() => setPage("create")}
+          onDirect={() => setPage("direct")}
+        />
+      )}
+
+      {/* WITHOUT QUOTATION */}
+
+      {page === "direct" && (
+        <DirectPurchaseOrder
+          initialSupplierId={quotation?.distributorId}
+          initialItems={medicines}
+          onBack={backToType}
+          onNext={directNext}
+        />
+      )}
+
+      {/* WITH QUOTATION */}
+
       {page === "create" && (
         <CreatePurchaseOrder
           initialQuotation={quotation}
           onNext={quotationNext}
-          onCancel={backToList}
+          onCancel={backToType}
         />
       )}
+
+      {/* SELECT MEDICINES */}
 
       {page === "medicines" && (
         <SelectPurchaseOrderMedicines
@@ -369,15 +583,25 @@ function PurchaseOrder() {
         />
       )}
 
+      {/* REVIEW PURCHASE ORDER */}
+
       {page === "review" && (
         <ReviewPurchaseOrder
           quotation={quotation}
           selectedMedicines={medicines}
           saving={saving}
-          onBack={() => setPage("medicines")}
+          onBack={() =>
+            setPage(
+              quotation?.purchaseMode === "DIRECT"
+                ? "direct"
+                : "medicines"
+            )
+          }
           onSubmit={submitOrder}
         />
       )}
+
+      {/* PURCHASE ORDER SUCCESS */}
 
       {page === "success" && selectedOrder && (
         <PurchaseOrderSuccess
@@ -389,6 +613,8 @@ function PurchaseOrder() {
         />
       )}
 
+      {/* VIEW PURCHASE ORDER */}
+
       {page === "view" && selectedOrder && (
         <ViewPurchaseOrder
           purchaseOrder={selectedOrder}
@@ -396,6 +622,8 @@ function PurchaseOrder() {
           onEdit={() => setPage("edit")}
         />
       )}
+
+      {/* EDIT PURCHASE ORDER */}
 
       {page === "edit" && selectedOrder && (
         <PurchaseOrderEdit
@@ -405,6 +633,8 @@ function PurchaseOrder() {
           onUpdate={updateOrder}
         />
       )}
+
+      {/* GOODS RECEIPT */}
 
       {page === "receipt" && selectedOrder && (
         <Receipt
