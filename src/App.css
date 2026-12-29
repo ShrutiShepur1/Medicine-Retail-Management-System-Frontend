@@ -492,3 +492,41 @@
     transition: none !important;
   }
 }
+/* GLOBAL APPLICATION LAYOUT */
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: block;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#root {
+    display: block;
+    max-width: none;
+    text-align: left;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+.app-navigation a {
+    color: #ffffff;
+}

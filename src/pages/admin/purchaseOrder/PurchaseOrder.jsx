@@ -128,8 +128,8 @@ function formatOrder(order) {
   };
 }
 
-function PurchaseOrder() {
-  const [page, setPage] = useState("list");
+function PurchaseOrder({ initialPage = "list" }) {
+  const [page, setPage] = useState(initialPage);
   const [orders, setOrders] = useState([]);
   const [quotation, setQuotation] = useState(null);
   const [medicines, setMedicines] = useState([]);
@@ -227,7 +227,14 @@ function PurchaseOrder() {
       setLoading(true);
       setError("");
 
-      const savedOrders = await getAllPurchaseOrders();
+      const response = await getAllPurchaseOrders();
+      const savedOrders = Array.isArray(response)
+        ? response
+        : response?.value;
+
+      if (!Array.isArray(savedOrders)) {
+        throw new Error("Invalid order list response.");
+      }
 
       const matchingOrders = savedOrders
         .filter(

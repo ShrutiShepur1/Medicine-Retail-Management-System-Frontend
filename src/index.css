@@ -541,3 +541,26 @@ img {
 }
 
 
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    display: block;
+    place-items: initial;
+    background: #06151f;
+}
+
+#root {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+}

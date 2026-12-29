@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -34,6 +33,7 @@ function CreatePurchaseOrder({
   const [error, setError] = useState("");
 
   // SEARCH QUOTATION
+
   const searchQuotation = async (event) => {
     event.preventDefault();
 
@@ -51,7 +51,6 @@ function CreatePurchaseOrder({
         quotationNo.trim()
       );
 
-      // CHECK BACKEND RESPONSE
       if (!data?.flag || !data?.quotation?.quotationId) {
         throw new Error(
           data?.message || "Quotation not found."
@@ -60,12 +59,10 @@ function CreatePurchaseOrder({
 
       const quotationData = data.quotation;
 
-      // CHECK APPROVAL STATUS
       if (quotationData.status !== "Approved") {
         throw new Error("Quotation is not approved.");
       }
 
-      // CHECK QUOTATION EXPIRY
       if (
         quotationData.validTillDate &&
         new Date(quotationData.validTillDate) <
@@ -74,10 +71,13 @@ function CreatePurchaseOrder({
         throw new Error("Quotation has expired.");
       }
 
-      // MAP BACKEND PRODUCTS
+      // MAP PRODUCTS
+
       const medicines = (data.products ?? []).map(
         (item) => {
-          const quotedQty = Number(item.quantity ?? 0);
+          const quotedQty = Number(
+            item.quantity ?? 0
+          );
 
           const alreadyOrderedQty = Number(
             item.alreadyOrderedQty ?? 0
@@ -103,11 +103,10 @@ function CreatePurchaseOrder({
 
         medicines,
 
-        // Retailer information from quotation
         retailer: quotationData.customerName,
 
-        // Keep backend contact information
         contactNumber: quotationData.mobileNo,
+
         email: quotationData.emailId,
       });
 
@@ -128,7 +127,7 @@ function CreatePurchaseOrder({
   const medicines = quotation?.medicines ?? [];
 
   const available = medicines.filter(
-    (item) => item.remainingQty > 0
+    (item) => Number(item.remainingQty) > 0
   );
 
   const total = (key) =>
@@ -137,7 +136,53 @@ function CreatePurchaseOrder({
       0
     );
 
+  // NEXT PAGE HANDLER
+
+  const handleNext = () => {
+    setError("");
+
+    console.log("Next button clicked");
+
+    if (loading) return;
+
+    if (!quotation) {
+      setError("Please search quotation first.");
+      return;
+    }
+
+    if (!available.length) {
+      setError("No medicines available to order.");
+      return;
+    }
+
+    if (typeof onNext !== "function") {
+      setError("Next page navigation is not configured.");
+
+      console.error(
+        "onNext function is missing in PurchaseOrder.jsx"
+      );
+
+      return;
+    }
+
+    const nextQuotation = {
+      ...quotation,
+      medicines: available,
+    };
+
+    console.log("Selected Quotation:", nextQuotation);
+    console.log("Available Medicines:", available);
+
+    try {
+      onNext(nextQuotation);
+    } catch (err) {
+      console.error("Navigation Error:", err);
+      setError(err.message || "Unable to open next page.");
+    }
+  };
+
   // READ ONLY FIELD
+
   const field = (label, value) => (
     <div className="po-field">
       <label>{label}</label>
@@ -154,6 +199,7 @@ function CreatePurchaseOrder({
     <div className="po-page po-create-page">
 
       {/* PAGE HEADER */}
+
       <header className="po-heading">
         <div>
           <span className="po-eyebrow">
@@ -168,6 +214,7 @@ function CreatePurchaseOrder({
         </div>
 
         <button
+          type="button"
           className="po-back-btn"
           onClick={onCancel}
         >
@@ -177,28 +224,33 @@ function CreatePurchaseOrder({
       </header>
 
       {/* PROGRESS STEPS */}
-      <div className="po-progress">
-        {["Quotation", "Medicines", "Review", "Complete"].map(
-          (step, index) => (
-            <div
-              key={step}
-              className={
-                index === 0
-                  ? "po-step po-step-active"
-                  : "po-step"
-              }
-            >
-              <div className="po-step-number">
-                {index + 1}
-              </div>
 
-              {step}
+      <div className="po-progress">
+        {[
+          "Quotation",
+          "Medicines",
+          "Review",
+          "Complete",
+        ].map((step, index) => (
+          <div
+            key={step}
+            className={
+              index === 0
+                ? "po-step po-step-active"
+                : "po-step"
+            }
+          >
+            <div className="po-step-number">
+              {index + 1}
             </div>
-          )
-        )}
+
+            {step}
+          </div>
+        ))}
       </div>
 
       {/* SEARCH QUOTATION */}
+
       <section className="po-card">
 
         <h2>
@@ -250,17 +302,17 @@ function CreatePurchaseOrder({
         {quotation && (
           <div className="po-alert po-alert-success">
             <CheckCircle size={16} />
-            {" "}Approved quotation fetched successfully.
+            Approved quotation fetched successfully.
           </div>
         )}
 
       </section>
 
-      {/* QUOTATION DETAILS */}
       {quotation && (
         <>
 
           {/* QUANTITY SUMMARY */}
+
           <div className="po-summary-grid">
 
             <div className="po-summary-card">
@@ -270,6 +322,7 @@ function CreatePurchaseOrder({
 
             <div className="po-summary-card">
               <span>Already Ordered</span>
+
               <strong>
                 {total("alreadyOrderedQty")}
               </strong>
@@ -286,6 +339,7 @@ function CreatePurchaseOrder({
           </div>
 
           {/* QUOTATION INFORMATION */}
+
           <section className="po-card">
 
             <h2>
@@ -315,10 +369,7 @@ function CreatePurchaseOrder({
                 formatDate(quotation.validTillDate)
               )}
 
-              {field(
-                "Status",
-                quotation.status
-              )}
+              {field("Status", quotation.status)}
 
               {field(
                 "Customer Name",
@@ -330,6 +381,7 @@ function CreatePurchaseOrder({
           </section>
 
           {/* SUPPLIER DETAILS */}
+
           <section className="po-card">
 
             <h2>
@@ -369,6 +421,7 @@ function CreatePurchaseOrder({
           </section>
 
           {/* RETAILER DETAILS */}
+
           <section className="po-card">
 
             <h2>
@@ -418,6 +471,7 @@ function CreatePurchaseOrder({
           </section>
 
           {/* QUOTATION MEDICINES */}
+
           <section className="po-card">
 
             <h2>
@@ -451,7 +505,10 @@ function CreatePurchaseOrder({
 
                     <div>
                       <span>Quoted</span>
-                      <strong>{item.quotedQty}</strong>
+
+                      <strong>
+                        {item.quotedQty}
+                      </strong>
                     </div>
 
                     <div>
@@ -476,16 +533,23 @@ function CreatePurchaseOrder({
 
                     <div>
                       <span>Rate</span>
-                      <strong>{money(item.rate)}</strong>
+
+                      <strong>
+                        {money(item.rate)}
+                      </strong>
                     </div>
 
                     <div>
                       <span>MRP</span>
-                      <strong>{money(item.mrp)}</strong>
+
+                      <strong>
+                        {money(item.mrp)}
+                      </strong>
                     </div>
 
                     <div>
                       <span>GST</span>
+
                       <strong>
                         {item.gstPercent}%
                       </strong>
@@ -518,10 +582,20 @@ function CreatePurchaseOrder({
         </>
       )}
 
+      {/* NAVIGATION ERROR */}
+
+      {error && quotation && (
+        <div className="po-alert po-alert-error">
+          {error}
+        </div>
+      )}
+
       {/* PAGE ACTIONS */}
+
       <div className="po-actions">
 
         <button
+          type="button"
           className="po-back-btn"
           onClick={onCancel}
         >
@@ -529,18 +603,14 @@ function CreatePurchaseOrder({
         </button>
 
         <button
+          type="button"
           className="po-primary-btn"
           disabled={
             !quotation ||
-            !available.length ||
+            available.length === 0 ||
             loading
           }
-          onClick={() =>
-            onNext({
-              ...quotation,
-              medicines: available,
-            })
-          }
+          onClick={handleNext}
         >
           Next: Select Medicines
 

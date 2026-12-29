@@ -1,4 +1,256 @@
 /* =========================================
+   MEDICARE - SHARED PROFESSIONAL PO DESIGN
+========================================= */
+
+:is(.po-select-page, .po-review-page, .po-success-page) {
+    --po-accent: #24d6df;
+    --po-border: #285565;
+    --po-text: #edf8fc;
+    --po-muted: #9bb8c5;
+
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    color: var(--po-text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page) * {
+    box-sizing: border-box;
+}
+
+/* PAGE HEADER */
+
+:is(.po-select-page, .po-review-page) .po-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 28px;
+    margin: 0 0 24px;
+    background: linear-gradient(135deg, #153e50, #0a2533);
+    border: 1px solid #285565;
+    border-radius: 18px;
+    box-shadow: 0 12px 28px #00000035,
+                inset 0 1px 2px #ffffff15;
+}
+
+:is(.po-select-page, .po-review-page) .po-heading h1 {
+    color: #ffffff;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+:is(.po-select-page, .po-review-page) .po-heading p {
+    color: #a9c7d4;
+    font-size: 14px;
+    margin: 0;
+}
+
+.po-select-page .po-eyebrow {
+    display: block;
+    color: #24d6df;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+/* PROFESSIONAL CARDS */
+
+:is(.po-select-page, .po-review-page, .po-success-page) .po-card {
+    min-width: 0;
+    padding: 25px;
+    margin-bottom: 24px;
+    background: linear-gradient(145deg, #123747, #0a2330);
+    border: 1px solid #285565;
+    border-radius: 18px;
+    box-shadow: 0 12px 28px #00000035,
+                inset 0 1px 2px #ffffff12;
+}
+
+:is(.po-select-page, .po-review-page) .po-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 21px;
+    margin: 0 0 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #285565;
+}
+
+:is(.po-select-page, .po-review-page) .po-card h2 svg {
+    color: #24d6df;
+    flex-shrink: 0;
+}
+
+/* ALL BUTTONS */
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+:is(.po-primary-btn, .po-back-btn, .po-btn, .po-submit-btn) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 13px 20px;
+    border: 1px solid #315565;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #edf8fc;
+    background: linear-gradient(145deg, #1b4656, #10303f);
+    cursor: pointer;
+    box-shadow: 0 5px 12px #00000030;
+    transition: transform .25s ease,
+                box-shadow .25s ease,
+                filter .25s ease;
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+.po-primary-btn {
+    background: linear-gradient(145deg, #0ea5b7, #08778c);
+    border-color: #27c4d4;
+    box-shadow: 0 4px 0 #054e60,
+                0 8px 20px #00000030;
+}
+
+.po-review-page .po-submit-btn {
+    background: linear-gradient(145deg, #16a34a, #08783b);
+    border-color: #4ade80;
+    box-shadow: 0 4px 0 #064e3b,
+                0 8px 20px #00000030;
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    filter: brightness(1.1);
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+:is(.po-select-page, .po-review-page, .po-success-page)
+button:focus-visible {
+    outline: 2px solid #24d6df;
+    outline-offset: 3px;
+}
+
+/* DARK TABLE DESIGN */
+
+:is(.po-select-page, .po-review-page) .po-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #081f2c;
+    border: 1px solid #285565;
+    border-radius: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #315565 #081f2c;
+}
+
+:is(.po-select-page, .po-review-page) .po-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #081f2c;
+}
+
+:is(.po-select-page, .po-review-page) .po-table th {
+    padding: 17px 14px;
+    background: #153e4e;
+    color: #c6e0ea;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+:is(.po-select-page, .po-review-page) .po-table td {
+    padding: 18px 14px;
+    color: #dce8ee;
+    border-bottom: 1px solid #234653;
+    font-size: 13px;
+}
+
+:is(.po-select-page, .po-review-page)
+.po-table tbody tr:nth-child(even) {
+    background: #0d2d3b;
+}
+
+:is(.po-select-page, .po-review-page)
+.po-table tbody tr:hover {
+    background: #153e4e;
+}
+
+/* BOTTOM ACTIONS */
+
+:is(.po-select-page, .po-review-page) .po-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 24px;
+    background: linear-gradient(145deg, #102e3c, #0a2330);
+    border: 1px solid #285565;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px #00000030;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    :is(.po-select-page, .po-review-page) .po-heading {
+        padding: 20px;
+    }
+
+    :is(.po-select-page, .po-review-page) .po-heading h1 {
+        font-size: 24px;
+    }
+
+    :is(.po-select-page, .po-review-page, .po-success-page) .po-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    :is(.po-select-page, .po-review-page) .po-actions {
+        flex-direction: column;
+    }
+
+    :is(.po-select-page, .po-review-page) .po-actions button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.po-select-page, .po-review-page, .po-success-page) *,
+    :is(.po-select-page, .po-review-page, .po-success-page) *::before,
+    :is(.po-select-page, .po-review-page, .po-success-page) *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    :is(.po-select-page, .po-review-page, .po-success-page)
+    button:hover {
+        transform: none;
+    }
+}
+/* =========================================
    MEDICARE PURCHASE ORDER
    COMMON DARK 3D DESIGN
 ========================================= */

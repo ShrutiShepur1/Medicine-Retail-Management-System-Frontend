@@ -1,69 +1,228 @@
+/* =========================================
+   PURCHASE ORDER SUCCESS - PREMIUM 3D UI
+========================================= */
+
 .po-success-page {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: calc(100vh - 130px);
+    padding: 25px 15px;
 }
+
+/* SUCCESS CARD */
 
 .po-success-page .po-success-card {
-  width: 100%;
-  max-width: 650px;
-  padding: 40px;
-  text-align: center;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 700px;
+    padding: 42px;
+    text-align: center;
+    background: linear-gradient(145deg, #153747, #081f2c);
+    border: 1px solid #315565;
+    border-top: 3px solid #4ade80;
+    border-radius: 24px;
+    box-shadow: 0 25px 60px #00000045,
+                inset 0 1px 2px #ffffff15;
+    animation: poSuccessEnter .6s ease-out;
 }
 
-.po-success-icon {
-  display: grid;
-  place-items: center;
-  width: 100px;
-  height: 100px;
-  margin: 0 auto 25px;
+/* BACKGROUND GLOW */
 
-  background: #103b35;
-  color: #58e6a0;
-
-  border: 1px solid #286d53;
-  border-radius: 50%;
-
-  box-shadow: 0 0 35px rgba(88,230,160,.15);
+.po-success-page .po-success-card::before {
+    content: "";
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 220px;
+    background: radial-gradient(
+        ellipse,
+        #22c55e18,
+        transparent 70%
+    );
+    pointer-events: none;
 }
 
-.po-success-card h1 {
-  color: #edf8fc;
-  font-size: 28px;
-  margin-bottom: 12px;
+/* SUCCESS ICON */
+
+.po-success-page .po-success-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 25px;
+    background: linear-gradient(145deg, #175a46, #103b35);
+    color: #58e6a0;
+    border: 1px solid #38b981;
+    border-radius: 50%;
+    box-shadow: 0 12px 25px #00000035,
+                0 0 35px #58e6a025,
+                inset 0 1px 2px #ffffff20;
+    animation: poSuccessIcon .6s ease-out;
 }
 
-.po-success-card > p {
-  color: #9bb8c5;
-  line-height: 1.6;
+.po-success-page .po-success-card h1 {
+    color: #edf8fc;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 12px;
 }
 
-.po-success-details {
-  margin: 25px 0;
-  padding: 20px;
-  background: #081f2c;
-  border: 1px solid #23576a;
-  border-radius: 12px;
-  text-align: left;
+.po-success-page .po-success-card > p {
+    color: #9bb8c5;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
 }
 
-.po-success-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* ORDER DETAILS */
+
+.po-success-page .po-success-details {
+    margin: 28px 0;
+    padding: 22px;
+    background: #081f2c;
+    border: 1px solid #285565;
+    border-radius: 14px;
+    text-align: left;
+    box-shadow: inset 2px 3px 10px #00000025;
 }
 
-.po-success-actions small {
-  color: #9bb8c5;
-  font-size: 12px;
+.po-success-page .po-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid #234653;
 }
+
+.po-success-page .po-total-row span {
+    color: #9bb8c5;
+    font-size: 13px;
+}
+
+.po-success-page .po-total-row strong {
+    color: #edf8fc;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.po-success-page .po-total-row:first-child strong {
+    color: #24d6df;
+}
+
+.po-success-page .po-grand-total {
+    margin-top: 16px;
+    padding: 18px 14px;
+    background: linear-gradient(145deg, #124b4c, #0b3038);
+    border: 1px solid #24d6df50;
+    border-radius: 10px;
+}
+
+.po-success-page .po-grand-total span {
+    color: #a5f3fc;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.po-success-page .po-grand-total strong {
+    color: #4ade80;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 800;
+}
+
+/* ACTION BUTTONS */
+
+.po-success-page .po-success-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.po-success-page .po-success-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    white-space: normal;
+}
+
+.po-success-page .po-success-actions small {
+    grid-column: 1 / -1;
+    padding: 12px;
+    background: #f59e0b10;
+    border: 1px solid #f59e0b35;
+    border-radius: 8px;
+    color: #fbbf24;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ANIMATIONS */
+
+@keyframes poSuccessEnter {
+    from {
+        opacity: 0;
+        transform: perspective(1000px)
+                   translateY(25px)
+                   rotateX(6deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: perspective(1000px)
+                   translateY(0)
+                   rotateX(0);
+    }
+}
+
+@keyframes poSuccessIcon {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 600px) {
-  .po-success-page .po-success-card {
-    padding: 20px;
-  }
+    .po-success-page {
+        padding: 10px 0;
+    }
 
-  .po-success-card h1 {
-    font-size: 23px;
-  }
+    .po-success-page .po-success-card {
+        padding: 24px 18px;
+    }
+
+    .po-success-page .po-success-card h1 {
+        font-size: 24px;
+    }
+
+    .po-success-page .po-success-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .po-success-page .po-success-details {
+        padding: 15px;
+    }
+
+    .po-success-page .po-success-icon {
+        width: 90px;
+        height: 90px;
+    }
 }

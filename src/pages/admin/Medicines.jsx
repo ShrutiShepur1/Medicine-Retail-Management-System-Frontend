@@ -4,13 +4,17 @@ import "../../styles/medicinepage.css";
 
 function Medicines() {
   const [search, setSearch] = useState("");
+  const [stockFilter, setStockFilter] = useState("All");
+
   const [medicines, setMedicines] = useState([
     {
       id: 1,
       name: "Paracetamol 500mg",
       category: "Pain Relief",
-      stock: 120,
-      price: 10,
+      stock: 15,
+      minimumStock: 20,
+      reorderQuantity: 100,
+      price: 12,
       expiry: "2027-06-15",
     },
     {
@@ -18,6 +22,8 @@ function Medicines() {
       name: "Amoxicillin 500mg",
       category: "Antibiotic",
       stock: 15,
+      minimumStock: 20,
+      reorderQuantity: 100,
       price: 50,
       expiry: "2027-08-20",
     },
@@ -26,6 +32,8 @@ function Medicines() {
       name: "Cetirizine 10mg",
       category: "Allergy",
       stock: 90,
+      minimumStock: 15,
+      reorderQuantity: 50,
       price: 20,
       expiry: "2027-09-10",
     },
@@ -34,6 +42,8 @@ function Medicines() {
       name: "Vitamin D3 1000IU",
       category: "Vitamins",
       stock: 40,
+      minimumStock: 20,
+      reorderQuantity: 50,
       price: 30,
       expiry: "2027-12-10",
     },
@@ -42,6 +52,8 @@ function Medicines() {
       name: "Omeprazole 20mg",
       category: "Acidity",
       stock: 8,
+      minimumStock: 15,
+      reorderQuantity: 60,
       price: 40,
       expiry: "2027-10-15",
     },
@@ -50,27 +62,70 @@ function Medicines() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  // Search medicines by name or category
+  // Stock status
+  const getStockStatus = (medicine) => {
+    if (medicine.stock === 0) {
+      return "Out of Stock";
+    }
+
+    if (medicine.stock <= medicine.minimumStock) {
+      return "Low Stock";
+    }
+
+    return "Available";
+  };
+
+  // Automatic PO required medicines
+  const automaticPOProducts = useMemo(() => {
+    return medicines.filter(
+      (medicine) =>
+        medicine.stock <= medicine.minimumStock
+    );
+  }, [medicines]);
+
+  // Search and filter
   const filteredMedicines = useMemo(() => {
     const searchText = search.toLowerCase().trim();
 
-    return medicines.filter(
-      (medicine) =>
+    return medicines.filter((medicine) => {
+      const matchesSearch =
         medicine.name.toLowerCase().includes(searchText) ||
-        medicine.category.toLowerCase().includes(searchText)
-    );
-  }, [medicines, search]);
+        medicine.category.toLowerCase().includes(searchText);
 
-  // Summary card values
+      const matchesStock =
+        stockFilter === "All" ||
+        getStockStatus(medicine) === stockFilter;
+
+      return matchesSearch && matchesStock;
+    });
+  }, [medicines, search, stockFilter]);
+
+  // Summary cards
   const totalMedicines = medicines.length;
 
   const lowStock = medicines.filter(
-    (medicine) => medicine.stock <= 10
+    (medicine) =>
+      medicine.stock > 0 &&
+      medicine.stock <= medicine.minimumStock
+  ).length;
+
+  const availableStock = medicines.filter(
+    (medicine) =>
+      medicine.stock > medicine.minimumStock
+  ).length;
+
+  const outOfStock = medicines.filter(
+    (medicine) => medicine.stock === 0
   ).length;
 
   const totalCategories = new Set(
     medicines.map((medicine) => medicine.category)
   ).size;
+
+  const totalReorderQuantity = automaticPOProducts.reduce(
+    (total, medicine) => total + medicine.reorderQuantity,
+    0
+  );
 
   // Pagination
   const totalPages = Math.max(
@@ -87,15 +142,26 @@ function Medicines() {
 
   // Delete medicine
   const deleteMedicine = (id) => {
-    setMedicines((previousMedicines) =>
-      previousMedicines.filter((medicine) => medicine.id !== id)
-    );
+    if (window.confirm("Delete this medicine?")) {
+      setMedicines((previousMedicines) =>
+        previousMedicines.filter(
+          (medicine) => medicine.id !== id
+        )
+      );
+
+      setCurrentPage(1);
+    }
+  };
+
+  // Search
+  const handleSearch = (event) => {
+    setSearch(event.target.value);
     setCurrentPage(1);
   };
 
-  // Search and reset pagination
-  const handleSearch = (event) => {
-    setSearch(event.target.value);
+  // Stock filter
+  const handleStockFilter = (event) => {
+    setStockFilter(event.target.value);
     setCurrentPage(1);
   };
 
@@ -109,7 +175,7 @@ function Medicines() {
 
           <div>
             <h1>Medicines</h1>
-            <p>Manage all medicine details here</p>
+            <p>Manage medicines and stock inventory</p>
           </div>
         </div>
 
@@ -120,8 +186,7 @@ function Medicines() {
             window.alert("Add Medicine form will be added next.")
           }
         >
-          <span>＋</span>
-          Add Medicine
+          ＋ Add Medicine
         </button>
       </div>
 
@@ -130,41 +195,74 @@ function Medicines() {
 
         <div className="medicine-summary-card total-card">
           <div className="summary-icon">💊</div>
-
           <div className="summary-details">
             <h3>Total Medicines</h3>
             <h2>{totalMedicines}</h2>
-            <p>↗ Medicine records</p>
+            <p>Medicine records</p>
           </div>
+        </div>
 
-          <span className="summary-decoration">✚</span>
+        <div className="medicine-summary-card available-card">
+          <div className="summary-icon">✓</div>
+          <div className="summary-details">
+            <h3>Available Stock</h3>
+            <h2>{availableStock}</h2>
+            <p>Sufficient stock</p>
+          </div>
         </div>
 
         <div className="medicine-summary-card low-card">
-          <div className="summary-icon">▦</div>
-
+          <div className="summary-icon">⚠</div>
           <div className="summary-details">
             <h3>Low Stock</h3>
             <h2>{lowStock}</h2>
-            <p>↗ Needs attention</p>
+            <p>Needs attention</p>
           </div>
+        </div>
 
-          <span className="summary-decoration">⚠</span>
+        <div className="medicine-summary-card out-card">
+          <div className="summary-icon">✕</div>
+          <div className="summary-details">
+            <h3>Out of Stock</h3>
+            <h2>{outOfStock}</h2>
+            <p>Stock unavailable</p>
+          </div>
         </div>
 
         <div className="medicine-summary-card category-card">
           <div className="summary-icon">📦</div>
-
           <div className="summary-details">
             <h3>Total Categories</h3>
             <h2>{totalCategories}</h2>
-            <p>↗ Medicine categories</p>
+            <p>Medicine categories</p>
           </div>
-
-          <span className="summary-decoration">◇</span>
         </div>
 
       </div>
+
+      {/* AUTOMATIC PURCHASE ORDER ALERT */}
+      {automaticPOProducts.length > 0 && (
+        <div className="automatic-po-alert">
+
+          <div>
+            <h3>⚠ Automatic Purchase Order</h3>
+
+            <p>
+              {automaticPOProducts.length} medicines require
+              reordering.
+            </p>
+
+            <p>
+              Total Reorder Quantity: {totalReorderQuantity}
+            </p>
+          </div>
+
+          <span className="automatic-po-status">
+            Reorder Required
+          </span>
+
+        </div>
+      )}
 
       {/* MEDICINE TABLE */}
       <div className="medicine-table-card">
@@ -175,20 +273,35 @@ function Medicines() {
             <div className="medicine-list-icon">📋</div>
 
             <div>
-              <h2>Medicine List</h2>
-              <p>View and manage medicines</p>
+              <h2>Medicine Inventory</h2>
+              <p>View and manage medicine stock</p>
             </div>
           </div>
 
-          <div className="medicine-search-box">
-            <span>⌕</span>
+          <div className="medicine-table-filters">
 
-            <input
-              type="search"
-              placeholder="Search medicines..."
-              value={search}
-              onChange={handleSearch}
-            />
+            <div className="medicine-search-box">
+              <span>⌕</span>
+
+              <input
+                type="search"
+                placeholder="Search medicines..."
+                value={search}
+                onChange={handleSearch}
+              />
+            </div>
+
+            <select
+              className="medicine-stock-filter"
+              value={stockFilter}
+              onChange={handleStockFilter}
+            >
+              <option value="All">All Stock</option>
+              <option value="Available">Available</option>
+              <option value="Low Stock">Low Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+
           </div>
 
         </div>
@@ -201,8 +314,11 @@ function Medicines() {
                 <th>Medicine Name</th>
                 <th>Category</th>
                 <th>Price (₹)</th>
-                <th>Stock</th>
-                <th>Status</th>
+                <th>Available Stock</th>
+                <th>Minimum Stock</th>
+                <th>Reorder Qty</th>
+                <th>Stock Status</th>
+                <th>Automatic PO</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -210,6 +326,7 @@ function Medicines() {
             <tbody>
               {visibleMedicines.map((medicine, index) => (
                 <tr key={medicine.id}>
+
                   <td>{startIndex + index + 1}</td>
 
                   <td className="medicine-name">
@@ -222,17 +339,35 @@ function Medicines() {
 
                   <td>{medicine.stock}</td>
 
+                  <td>{medicine.minimumStock}</td>
+
+                  <td>{medicine.reorderQuantity}</td>
+
                   <td>
                     <span
                       className={
-                        medicine.stock <= 10
+                        medicine.stock === 0
+                          ? "medicine-out-stock"
+                          : medicine.stock <= medicine.minimumStock
                           ? "medicine-low-stock"
                           : "medicine-available"
                       }
                     >
-                      {medicine.stock <= 10
-                        ? "Low Stock"
-                        : "Available"}
+                      {getStockStatus(medicine)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span
+                      className={
+                        medicine.stock <= medicine.minimumStock
+                          ? "po-required"
+                          : "po-not-required"
+                      }
+                    >
+                      {medicine.stock <= medicine.minimumStock
+                        ? "Reorder Required"
+                        : "Not Required"}
                     </span>
                   </td>
 
@@ -242,25 +377,28 @@ function Medicines() {
                       type="button"
                       onClick={() => deleteMedicine(medicine.id)}
                     >
-                      <span>▤</span> Delete
+                      ▤ Delete
                     </button>
                   </td>
+
                 </tr>
               ))}
 
               {visibleMedicines.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="no-medicines">
+                  <td colSpan="10" className="no-medicines">
                     No medicines found.
                   </td>
                 </tr>
               )}
+
             </tbody>
           </table>
         </div>
 
-        {/* TABLE FOOTER AND PAGINATION */}
+        {/* PAGINATION */}
         <div className="medicine-table-footer">
+
           <p>
             Showing{" "}
             {filteredMedicines.length === 0 ? 0 : startIndex + 1}
@@ -273,6 +411,7 @@ function Medicines() {
           </p>
 
           <div className="medicine-pagination">
+
             <button
               type="button"
               disabled={currentPage === 1}
@@ -298,11 +437,11 @@ function Medicines() {
             >
               Next
             </button>
+
           </div>
         </div>
 
       </div>
-
     </div>
   );
 }

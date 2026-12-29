@@ -1,83 +1,387 @@
-/* =====================================
-   COMMON DASHBOARD STYLE - MEDICINES
-===================================== */
 
 .medicines-page {
-  width: 100%;
-  padding: 0;
-  color: #ffffff;
+    padding: 25px;
+    background: #061f29;
+    color: #ffffff;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
-/* Compact heading */
+/* PAGE HEADER */
+
 .medicines-heading {
-  min-height: 95px;
-  padding: 15px 20px;
-  margin-bottom: 18px;
-  animation: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.medicines-title-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.medicines-heading-icon {
+    font-size: 32px;
+    background: #103b49;
+    padding: 15px;
+    border-radius: 12px;
 }
 
 .medicines-heading h1 {
-  font-size: 24px;
-  margin-bottom: 6px;
+    font-size: 28px;
+    margin: 0 0 5px;
 }
 
 .medicines-heading p {
-  font-size: 12px;
+    color: #9ab5c1;
+    margin: 0;
 }
 
-/* Compact Add Button */
 .add-medicine-btn {
-  padding: 10px 17px;
-  font-size: 13px;
+    background: #087e91;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
 }
 
-/* Same size as dashboard cards */
+.add-medicine-btn:hover {
+    background: #0b9db4;
+}
+
+/* SUMMARY CARDS */
+
 .medicine-summary {
-  gap: 14px;
-  margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
 }
 
 .medicine-summary-card {
-  min-height: 130px;
-  padding: 17px;
-  border-radius: 12px;
+    background: #10313f;
+    border: 1px solid #214552;
+    padding: 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
 }
 
-/* Medicine List */
+.medicine-summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px #00000040;
+}
+
+.summary-icon {
+    font-size: 25px;
+}
+
+.summary-details h3 {
+    font-size: 14px;
+    color: #b7cbd3;
+    margin: 0 0 10px;
+}
+
+.summary-details h2 {
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.summary-details p {
+    font-size: 12px;
+    color: #9ab5c1;
+    margin: 0;
+}
+
+.total-card {
+    border-left: 4px solid #38bdf8;
+}
+
+.available-card {
+    border-left: 4px solid #22c55e;
+}
+
+.low-card {
+    border-left: 4px solid #f59e0b;
+}
+
+.out-card {
+    border-left: 4px solid #ef4444;
+}
+
+.category-card {
+    border-left: 4px solid #a78bfa;
+}
+
+/* AUTOMATIC PURCHASE ORDER */
+
+.automatic-po-alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    background: #332b19;
+    border: 1px solid #f59e0b;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.automatic-po-alert h3 {
+    color: #fbbf24;
+    margin: 0 0 10px;
+}
+
+.automatic-po-alert p {
+    color: #e5e7eb;
+    margin: 5px 0;
+}
+
+.automatic-po-status {
+    background: #f59e0b;
+    color: #111111;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* MEDICINE TABLE */
+
 .medicine-table-card {
-  padding: 17px;
-  border-radius: 12px;
+    background: #0b2935;
+    border: 1px solid #214552;
+    border-radius: 12px;
+    padding: 20px;
 }
 
 .medicine-table-heading {
-  margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-.medicine-table-heading h2 {
-  font-size: 17px;
+.medicine-list-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.medicine-table-heading input {
-  padding: 10px 13px;
-  font-size: 12px;
+.medicine-list-icon {
+    font-size: 25px;
 }
 
-/* Compact table */
-.medicine-table-scroll th,
+.medicine-list-title h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+}
+
+.medicine-list-title p {
+    margin: 0;
+    color: #9ab5c1;
+    font-size: 13px;
+}
+
+/* SEARCH AND FILTER */
+
+.medicine-table-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.medicine-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #061f29;
+    border: 1px solid #31515e;
+    padding: 10px 12px;
+    border-radius: 7px;
+}
+
+.medicine-search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    width: 180px;
+}
+
+.medicine-stock-filter {
+    background: #061f29;
+    color: white;
+    border: 1px solid #31515e;
+    padding: 10px;
+    border-radius: 7px;
+}
+
+/* TABLE DESIGN */
+
+.medicine-table-scroll {
+    overflow-x: auto;
+}
+
+.medicine-table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+
+.medicine-table-scroll th {
+    background: #153b49;
+    color: #cbd5e1;
+    padding: 15px 12px;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
 .medicine-table-scroll td {
-  padding: 12px 10px;
-  font-size: 12px;
+    padding: 16px 12px;
+    border-bottom: 1px solid #24434f;
+    font-size: 13px;
+    color: #e2e8f0;
 }
 
-/* Consistent 3D hover */
-.medicine-summary-card:hover,
-.medicine-table-card:hover {
-  border-color: #25c3d9;
-  box-shadow: 0 12px 25px #00d9ef25;
+.medicine-table-scroll tbody tr:hover {
+    background: #123744;
 }
+
+.medicine-name {
+    font-weight: 600;
+}
+
+/* STOCK STATUS */
+
+.medicine-available,
+.medicine-low-stock,
+.medicine-out-stock,
+.po-required,
+.po-not-required {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.medicine-available {
+    background: #14532d;
+    color: #86efac;
+}
+
+.medicine-low-stock {
+    background: #533a10;
+    color: #fbbf24;
+}
+
+.medicine-out-stock {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.po-required {
+    background: #533a10;
+    color: #fbbf24;
+}
+
+.po-not-required {
+    background: #1e3a45;
+    color: #94a3b8;
+}
+
+/* DELETE BUTTON */
+
+.medicine-delete-btn {
+    background: #451c24;
+    color: #fca5a5;
+    border: 1px solid #78323c;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.medicine-delete-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.no-medicines {
+    text-align: center;
+    padding: 30px !important;
+}
+
+/* PAGINATION */
+
+.medicine-table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.medicine-table-footer p {
+    color: #9ab5c1;
+    font-size: 13px;
+}
+
+.medicine-pagination {
+    display: flex;
+    gap: 8px;
+}
+
+.medicine-pagination button {
+    background: #153b49;
+    color: white;
+    border: 1px solid #31515e;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.medicine-pagination .current-page {
+    background: #087e91;
+}
+
+.medicine-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 768px) {
-  .medicine-summary {
-    grid-template-columns: 1fr;
-  }
+    .medicines-page {
+        padding: 15px;
+    }
+
+    .medicine-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .medicine-table-card {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .medicine-summary {
+        grid-template-columns: 1fr;
+    }
 }
