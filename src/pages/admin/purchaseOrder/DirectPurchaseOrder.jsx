@@ -12,33 +12,20 @@ import {
 
 import {
   getDirectSuppliers,
-  getDirectProducts,
+  getSupplierProducts,
 } from "../../../api/purchaseOrderApi";
 
+import { money } from "./PurchaseOrder";
+
 import {
-  calculateOrder,
-  money,
-} from "./PurchaseOrder";
+  validId,
+  validQuantity,
+  validCatalogProduct,
+  buildDirectItem,
+  calculateDirectOrder,
+} from "./directPurchaseUtils.jsx";
 
 import "../../../styles/purchaseOrder/DirectPurchaseOrder.css";
-
-const getErrorMessage = (error) =>
-  error.response?.data?.message ||
-  error.message ||
-  "Unable to load data.";
-
-const validId = (id) =>
-  Number.isSafeInteger(Number(id)) &&
-  Number(id) > 0;
-
-const validPrice = (product) =>
-  product.purchaseRate != null &&
-  product.gstPercent != null &&
-  Number.isFinite(Number(product.purchaseRate)) &&
-  Number(product.purchaseRate) >= 0 &&
-  Number.isFinite(Number(product.gstPercent)) &&
-  Number(product.gstPercent) >= 0 &&
-  Number(product.gstPercent) <= 100;
 
 function DirectPurchaseOrder({
   initialSupplierId,
@@ -46,8 +33,6 @@ function DirectPurchaseOrder({
   onBack,
   onNext,
 }) {
-  // STATE MANAGEMENT
-
   const [suppliers, setSuppliers] = useState([]);
   const [products, setProducts] = useState([]);
 
@@ -55,52 +40,52 @@ function DirectPurchaseOrder({
     String(initialSupplierId ?? "")
   );
 
-  const [productId, setProductId] = useState("");
+  const [catalogSupplierId, setCatalogSupplierId] =
+    useState("");
+
   const [search, setSearch] = useState("");
 
-  const [items, setItems] = useState(initialItems);
+  const [selected, setSelected] = useState([]);
 
-  const [supplierLoading, setSupplierLoading] =
-    useState(true);
+  const [quantities, setQuantities] = useState(() =>
+    Object.fromEntries(
+      initialItems.filter((item) => validId(item.productId))
+        .map((item) => [
+          String(item.productId),
+          String(item.purchaseQty ?? item.qty ?? 1),
+        ])
+    )
+  );
 
-  const [productLoading, setProductLoading] =
-    useState(true);
-
-  const [supplierError, setSupplierError] =
-    useState("");
-
-  const [productError, setProductError] =
-    useState("");
-
+  const [supplierLoading, setSupplierLoading] = useState(true);
+  const [productLoading, setProductLoading] = useState(false);
+  const [supplierError, setSupplierError] = useState("");
+  const [productError, setProductError] = useState("");
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
 
-  // FETCH SUPPLIERS FROM BACKEND
-
+  // FETCH DISTRIBUTORS
   useEffect(() => {
-    let active = true;
-
     const controller = new AbortController();
+    let active = true;
 
     setSupplierLoading(true);
     setSupplierError("");
 
     getDirectSuppliers(controller.signal)
       .then((data) => {
-        if (active) {
-          setSuppliers(data);
-        }
+        if (active) setSuppliers(data);
       })
       .catch((err) => {
         if (active) {
           setSuppliers([]);
-          setSupplierError(getErrorMessage(err));
+          setSupplierError(
+            err.response?.data?.message || err.message
+          );
         }
       })
       .finally(() => {
-        if (active) {
-          setSupplierLoading(false);
-        }
+        if (active) setSupplierLoading(false);
       });
 
     return () => {
@@ -109,214 +94,243 @@ function DirectPurchaseOrder({
     };
   }, [reload]);
 
-  // FETCH AND SEARCH PRODUCTS FROM BACKEND
-
+  // FETCH SELECTED DISTRIBUTOR PRODUCTS
   useEffect(() => {
-    let active = true;
+    if (!validId(supplierId)) {
+      setProducts([]);
+      setCatalogSupplierId("");
+      setProductLoading(false);
+      return;
+    }
 
     const controller = new AbortController();
+    let active = true;
 
+    setProducts([]);
+    setCatalogSupplierId("");
     setProductLoading(true);
     setProductError("");
 
-    const timer = setTimeout(() => {
-      getDirectProducts(
-        search.trim(),
-        controller.signal
-      )
-        .then((data) => {
-          if (active) {
-            setProducts(data);
-          }
-        })
-        .catch((err) => {
-          if (active) {
-            setProducts([]);
-            setProductError(getErrorMessage(err));
-          }
-        })
-        .finally(() => {
-          if (active) {
-            setProductLoading(false);
-          }
-        });
-    }, search ? 250 : 0);
+    getSupplierProducts(
+      supplierId,
+      "",
+      controller.signal
+    )
+      .then((data) => {
+        if (active) {
+          setProducts(data);
+          setCatalogSupplierId(supplierId);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setProducts([]);
+          setProductError(
+            err.response?.data?.message || err.message
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setProductLoading(false);
+      });
 
     return () => {
       active = false;
-      clearTimeout(timer);
       controller.abort();
     };
-  }, [search, reload]);
-
-  // SELECTED SUPPLIER AND PRODUCT
+  }, [supplierId, reload]);
 
   const supplier = suppliers.find(
-    (item) =>
-      String(item.supplierId) === supplierId
+    (item) => String(item.supplierId) === supplierId
   );
 
-  const product = products.find(
-    (item) =>
-      String(item.productId) === productId
+  const ready =
+    Boolean(supplier) &&
+    !supplierLoading &&
+    !supplierError &&
+    !productLoading &&
+    !productError &&
+    catalogSupplierId === supplierId;
+
+  const catalog = ready ? products : [];
+
+  // SEARCH PRODUCTS
+  const filteredProducts = catalog.filter((product) =>
+    [product.productName, product.productCode].some(
+      (value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search.trim().toLowerCase())
+    )
   );
 
-  const selectedIds = new Set(
-    items.map((item) => String(item.productId))
+  const isAdded = (id) =>
+    Object.hasOwn(quantities, String(id));
+
+  const availableProducts = filteredProducts.filter(
+    (product) =>
+      !isAdded(product.productId) &&
+      validCatalogProduct(product)
   );
 
-  // PURCHASE CALCULATIONS
+  const pendingProducts = catalog.filter(
+    (product) =>
+      selected.includes(String(product.productId)) &&
+      !isAdded(product.productId) &&
+      validCatalogProduct(product)
+  );
 
-  const totals = calculateOrder(items);
+  const allSelected =
+    availableProducts.length > 0 &&
+    availableProducts.every((product) =>
+      selected.includes(String(product.productId))
+    );
 
-  // ADD PRODUCT
-
-  const addProduct = () => {
-    setError("");
-
-    if (!supplier || !validId(supplier.supplierId)) {
-      setError("Please select a valid supplier.");
-      return;
-    }
-
-    if (
-      productLoading ||
-      productError ||
-      !product ||
-      !validId(product.productId)
-    ) {
-      setError("Please select an available product.");
-      return;
-    }
-
-    if (!validPrice(product)) {
-      setError(
-        "Purchase rate or GST is not configured."
-      );
-      return;
-    }
-
-    if (selectedIds.has(productId)) {
-      setError("Product already added.");
-      return;
-    }
-
-    setItems((previous) => {
-
-      if (
-        previous.some(
-          (item) =>
-            String(item.productId) === productId
-        )
-      ) {
-        return previous;
-      }
-
-      return [
-        ...previous,
-        {
-          quotationDetailId: null,
-
-          productId: Number(product.productId),
-
-          productCode: product.productCode,
-
-          productName: product.productName,
-
-          purchaseQty: 1,
-
-          freeQty: 0,
-
-          rate: Number(product.purchaseRate),
-
-          gstPercent: Number(product.gstPercent),
-
-          discountPercent: 0,
-        },
-      ];
-    });
-
-    setProductId("");
-  };
-
-  // UPDATE PRODUCT DETAILS
-
-  const changeItem = (id, field, value) => {
-    setItems((previous) =>
-      previous.map((item) =>
-        item.productId === id
-          ? {
-              ...item,
-              [field]: value,
-            }
-          : item
+  // EXISTING ITEMS WITH AUTOMATIC OFFERS
+  const items = catalog
+    .filter(
+      (product) =>
+        isAdded(product.productId) &&
+        validCatalogProduct(product)
+    )
+    .map((product) =>
+      buildDirectItem(
+        product,
+        quantities[String(product.productId)]
       )
     );
+
+  const missingCount = ready
+    ? Object.keys(quantities).length - items.length
+    : 0;
+
+  const validItems =
+    items.length > 0 &&
+    missingCount === 0 &&
+    items.every(
+      (item) =>
+        validQuantity(item.purchaseQty) &&
+        Number.isSafeInteger(item.freeQty)
+    );
+
+  const totals = calculateDirectOrder(items);
+
+  // CHANGE DISTRIBUTOR
+  const changeSupplier = (id) => {
+    if (id === supplierId) return;
+
+    if (
+      (Object.keys(quantities).length || selected.length) &&
+      !window.confirm(
+        "Changing distributor will clear selected medicines. Continue?"
+      )
+    ) {
+      return;
+    }
+
+    setSupplierId(id);
+    setProducts([]);
+    setCatalogSupplierId("");
+    setSelected([]);
+    setQuantities({});
+    setSearch("");
+    setError("");
+    setProductError("");
+  };
+
+  // SELECT INDIVIDUAL PRODUCT
+  const toggleProduct = (id, checked) => {
+    const productId = String(id);
+
+    setSelected((previous) =>
+      checked
+        ? [...new Set([...previous, productId])]
+        : previous.filter((item) => item !== productId)
+    );
+  };
+
+  // SELECT ALL MATCHING PRODUCTS
+  const toggleAll = (checked) => {
+    const ids = availableProducts.map(
+      (product) => String(product.productId)
+    );
+
+    setSelected((previous) =>
+      checked
+        ? [...new Set([...previous, ...ids])]
+        : previous.filter((id) => !ids.includes(id))
+    );
+  };
+
+  // ADD MULTIPLE PRODUCTS
+  const addProducts = () => {
+    if (!ready || !pendingProducts.length) return;
+
+    setQuantities((previous) => {
+      const next = { ...previous };
+
+      pendingProducts.forEach((product) => {
+        const id = String(product.productId);
+
+        if (!Object.hasOwn(next, id)) {
+          next[id] = "1";
+        }
+      });
+
+      return next;
+    });
+
+    setSelected([]);
+    setError("");
+  };
+
+  // CHANGE PURCHASE QUANTITY ONLY
+  const changeQuantity = (id, value) => {
+    if (value !== "" && !/^\d+$/.test(value)) {
+      return;
+    }
+
+    setQuantities((previous) => ({
+      ...previous,
+      [String(id)]: value,
+    }));
 
     setError("");
   };
 
   // REMOVE PRODUCT
-
   const removeProduct = (id) => {
-    setItems((previous) =>
-      previous.filter(
-        (item) => item.productId !== id
+    setQuantities((previous) => {
+      const next = { ...previous };
+
+      delete next[String(id)];
+
+      return next;
+    });
+  };
+
+  const removeUnavailable = () => {
+    const availableIds = new Set(
+      catalog
+        .filter(validCatalogProduct)
+        .map((product) => String(product.productId))
+    );
+
+    setQuantities((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(([id]) =>
+          availableIds.has(id)
+        )
       )
     );
   };
 
-  // REVIEW PURCHASE ORDER
-
+  // REVIEW ORDER
   const reviewOrder = (event) => {
     event.preventDefault();
 
-    if (
-      !supplier ||
-      !validId(supplier.supplierId) ||
-      supplierLoading ||
-      supplierError
-    ) {
-      setError("Please select a valid supplier.");
-      return;
-    }
-
-    if (!items.length) {
-      setError("Add at least one product.");
-      return;
-    }
-
-    const valid = items.every(
-      (item) =>
-        validId(item.productId) &&
-        Number.isSafeInteger(
-          Number(item.purchaseQty)
-        ) &&
-        Number(item.purchaseQty) > 0 &&
-        item.freeQty !== "" &&
-        Number.isSafeInteger(
-          Number(item.freeQty)
-        ) &&
-        Number(item.freeQty) >= 0 &&
-        item.discountPercent !== "" &&
-        Number.isFinite(
-          Number(item.discountPercent)
-        ) &&
-        Number(item.discountPercent) >= 0 &&
-        Number(item.discountPercent) <= 100 &&
-        /^\d+(\.\d{1,2})?$/.test(
-          String(item.discountPercent)
-        ) &&
-        validPrice({
-          purchaseRate: item.rate,
-          gstPercent: item.gstPercent,
-        })
-    );
-
-    if (!valid) {
-      setError(
-        "Please check quantity, free quantity, discount, rate and GST."
-      );
+    if (!ready || !validItems) {
+      setError("Select distributor and valid medicine quantities.");
       return;
     }
 
@@ -324,16 +338,7 @@ function DirectPurchaseOrder({
       supplier,
       items.map((item) => ({
         ...item,
-
-        purchaseQty: Number(
-          item.purchaseQty
-        ),
-
-        freeQty: Number(item.freeQty),
-
-        discountPercent: Number(
-          item.discountPercent
-        ),
+        purchaseQty: Number(item.purchaseQty),
       }))
     );
   };
@@ -341,15 +346,10 @@ function DirectPurchaseOrder({
   return (
     <div className="po-page po-direct-page">
 
-      {/* HEADER */}
-
       <header className="po-heading">
         <div>
           <h1>Direct Purchase Order</h1>
-
-          <p>
-            Create a purchase order without quotation.
-          </p>
+          <p>Create a purchase order without quotation.</p>
         </div>
 
         <button
@@ -357,27 +357,19 @@ function DirectPurchaseOrder({
           className="po-back-btn"
           onClick={onBack}
         >
-          <ArrowLeft size={18} />
-          Back
+          <ArrowLeft size={18} /> Back
         </button>
       </header>
 
-      {/* ERROR MESSAGE */}
-
-      {(supplierError || productError || error) && (
-        <div
-          className="po-alert po-alert-error"
-          role="alert"
-        >
-          {supplierError || productError || error}
+      {(error || supplierError || productError) && (
+        <div className="po-alert po-alert-error" role="alert">
+          {error || supplierError || productError}
 
           {(supplierError || productError) && (
             <button
               type="button"
               className="po-btn"
-              onClick={() =>
-                setReload((previous) => previous + 1)
-              }
+              onClick={() => setReload((value) => value + 1)}
             >
               Retry
             </button>
@@ -387,37 +379,29 @@ function DirectPurchaseOrder({
 
       <form onSubmit={reviewOrder}>
 
-        {/* SUPPLIER DETAILS */}
+        {/* DISTRIBUTOR DETAILS */}
 
         <section className="po-card">
-
           <h2>
-            <Building2 size={22} />
-            Supplier Details
+            <Building2 size={22} /> Distributor Details
           </h2>
 
           <div className="po-field">
-
             <label htmlFor="directSupplier">
-              Select Supplier *
+              Select Distributor (Supplier) *
             </label>
 
             <select
               id="directSupplier"
               required
               value={supplierId}
-              disabled={
-                supplierLoading || !!supplierError
-              }
-              onChange={(event) => {
-                setSupplierId(event.target.value);
-                setError("");
-              }}
+              disabled={supplierLoading || !!supplierError}
+              onChange={(e) => changeSupplier(e.target.value)}
             >
               <option value="">
                 {supplierLoading
-                  ? "Loading suppliers..."
-                  : "Select Supplier"}
+                  ? "Loading distributors..."
+                  : "Select Distributor"}
               </option>
 
               {suppliers.map((item) => (
@@ -428,181 +412,180 @@ function DirectPurchaseOrder({
                   {item.supplierName} — ID {item.supplierId}
                 </option>
               ))}
-
             </select>
-
-            {!supplierLoading &&
-              !supplierError &&
-              suppliers.length === 0 && (
-                <p className="po-empty">
-                  No active suppliers found.
-                </p>
-              )}
-
           </div>
-
         </section>
 
-        {/* SEARCH PRODUCTS */}
+        {/* MULTIPLE MEDICINES SELECTION */}
 
         <section className="po-card">
-
           <h2>
-            <Package size={22} />
-            Add Products
+            <Package size={22} /> Select Medicines
           </h2>
 
-          <div className="po-direct-search">
-
-            <div className="po-field">
-
-              <label htmlFor="directSearch">
-                <Search size={16} />
-                Search Product
-              </label>
-
-              <input
-                id="directSearch"
-                type="search"
-                placeholder="Enter product name or code..."
-                value={search}
-                maxLength={150}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setProductId("");
-                  setError("");
-                }}
-              />
-
+          {!supplierId ? (
+            <div className="po-empty">
+              Please select a distributor first.
             </div>
-
-            <button
-              type="button"
-              className="po-btn"
-              onClick={() => {
-                setSearch("");
-                setProductId("");
-                setError("");
-              }}
-            >
-              All Products
-            </button>
-
-          </div>
-
-          <div className="po-direct-add">
-
-            <div className="po-field">
-
-              <label htmlFor="directProduct">
-                Select Product
-              </label>
-
-              <select
-                id="directProduct"
-                value={productId}
-                disabled={
-                  productLoading || !!productError
-                }
-                onChange={(event) => {
-                  setProductId(event.target.value);
-                  setError("");
-                }}
-              >
-
-                <option value="">
-                  {productLoading
-                    ? "Loading products..."
-                    : "Select Product"}
-                </option>
-
-                {products.map((item) => (
-                  <option
-                    key={item.productId}
-                    value={String(item.productId)}
-                    disabled={
-                      selectedIds.has(
-                        String(item.productId)
-                      ) || !validPrice(item)
-                    }
-                  >
-                    {item.productName} -
-                    {" "}
-                    {item.productCode ||
-                      `ID ${item.productId}`}
-                    {" "}
-                    {selectedIds.has(
-                      String(item.productId)
-                    )
-                      ? "(Added)"
-                      : !validPrice(item)
-                        ? "(Rate/GST not configured)"
-                        : money(item.purchaseRate)}
-                  </option>
-                ))}
-
-              </select>
-
-              {!productLoading && !productError && (
-                <span className="po-direct-muted">
-                  {products.length} products available
-                </span>
-              )}
-
+          ) : productLoading || supplierLoading ? (
+            <div className="po-empty">
+              Loading distributor products...
             </div>
+          ) : ready ? (
+            <>
+              <div className="po-direct-search">
+                <div className="po-field">
+                  <label>
+                    <Search size={16} /> Search Product
+                  </label>
 
-            <button
-              type="button"
-              className="po-primary-btn"
-              onClick={addProduct}
-              disabled={
-                !supplier ||
-                !product ||
-                productLoading ||
-                !!productError ||
-                selectedIds.has(productId) ||
-                !validPrice(product)
-              }
-            >
-              <Plus size={18} />
-              Add Product
-            </button>
+                  <input
+                    type="search"
+                    placeholder="Search medicine name or code..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+              </div>
 
-          </div>
+              <div className="po-table-container">
+                <table className="po-table">
 
-          {product && validPrice(product) && (
-            <p className="po-direct-muted">
-              Purchase Rate: {money(product.purchaseRate)}
-              {" | "}
-              GST: {product.gstPercent}%
-            </p>
-          )}
+                  <thead>
+                    <tr>
+                      <th>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={allSelected}
+                            disabled={!availableProducts.length}
+                            onChange={(e) => toggleAll(e.target.checked)}
+                            style={{
+                              width: "auto",
+                              accentColor: "#15b9ca",
+                            }}
+                          />
+                          {" "}Select All
+                        </label>
+                      </th>
 
+                      <th>Product</th>
+                      <th>Rate</th>
+                      <th>GST</th>
+                      <th>Free Scheme</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredProducts.map((product) => {
+                      const added = isAdded(product.productId);
+                      const valid = validCatalogProduct(product);
+
+                      return (
+                        <tr key={product.productId}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={
+                                added ||
+                                selected.includes(
+                                  String(product.productId)
+                                )
+                              }
+                              disabled={added || !valid}
+                              onChange={(e) =>
+                                toggleProduct(
+                                  product.productId,
+                                  e.target.checked
+                                )
+                              }
+                              style={{
+                                width: "auto",
+                                accentColor: "#15b9ca",
+                              }}
+                            />
+                          </td>
+
+                          <td>
+                            <strong>{product.productName}</strong>
+                            <small style={{ display: "block" }}>
+                              {product.productCode}
+                              {added ? " (Added)" : ""}
+                            </small>
+                          </td>
+
+                          <td>
+                            {valid ? money(product.purchaseRate) : "—"}
+                          </td>
+
+                          <td>{product.gstPercent}%</td>
+
+                          <td>
+                            {product.buyQty > 0 &&
+                            product.freeQty > 0
+                              ? `Buy ${product.buyQty}, get ${product.freeQty} free`
+                              : "No scheme"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+
+                    {!filteredProducts.length && (
+                      <tr>
+                        <td colSpan={5}>
+                          No matching medicines found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+
+                </table>
+              </div>
+
+              <div className="po-actions">
+                <button
+                  type="button"
+                  className="po-primary-btn"
+                  onClick={addProducts}
+                  disabled={!pendingProducts.length}
+                >
+                  <Plus size={18} />
+                  Add Selected Products ({pendingProducts.length})
+                </button>
+              </div>
+            </>
+          ) : null}
         </section>
 
         {/* SELECTED PRODUCTS */}
 
         <section className="po-card">
+          <h2>Selected Products ({items.length})</h2>
 
-          <h2>
-            Selected Products ({items.length})
-          </h2>
+          {missingCount > 0 && (
+            <div className="po-alert po-alert-error">
+              Some previously selected medicines are unavailable.
+              <button
+                type="button"
+                className="po-btn"
+                onClick={removeUnavailable}
+              >
+                Remove unavailable products
+              </button>
+            </div>
+          )}
 
-          {!items.length ? (
-
+          {items.length === 0 ? (
             <div className="po-empty">
               No products added.
             </div>
-
           ) : (
-
             <div className="po-table-container">
-
               <table className="po-table po-direct-table">
 
                 <thead>
                   <tr>
-                    <th>Product</th>
+                    <th>Medicine</th>
                     <th>Qty</th>
                     <th>Free Qty</th>
                     <th>Rate</th>
@@ -614,19 +597,12 @@ function DirectPurchaseOrder({
                 </thead>
 
                 <tbody>
-
                   {items.map((item, index) => (
-
                     <tr key={item.productId}>
 
                       <td>
-                        <strong>
-                          {item.productName}
-                        </strong>
-
-                        <small>
-                          {item.productCode}
-                        </small>
+                        <strong>{item.productName}</strong>
+                        <small>{item.productCode}</small>
                       </td>
 
                       <td>
@@ -635,74 +611,32 @@ function DirectPurchaseOrder({
                           type="number"
                           min="1"
                           step="1"
-                          aria-label={`Quantity for ${item.productName}`}
                           value={item.purchaseQty}
-                          onChange={(event) =>
-                            changeItem(
+                          onChange={(e) =>
+                            changeQuantity(
                               item.productId,
-                              "purchaseQty",
-                              event.target.value
+                              e.target.value
                             )
                           }
                         />
                       </td>
 
-                      <td>
-                        <input
-                          required
-                          type="number"
-                          min="0"
-                          step="1"
-                          aria-label={`Free quantity for ${item.productName}`}
-                          value={item.freeQty}
-                          onChange={(event) =>
-                            changeItem(
-                              item.productId,
-                              "freeQty",
-                              event.target.value
-                            )
-                          }
-                        />
-                      </td>
+                      <td>{item.freeQty}</td>
+
+                      <td>{money(item.rate)}</td>
+
+                      <td>{item.discountPercent}%</td>
+
+                      <td>{item.gstPercent}%</td>
 
                       <td>
-                        {money(item.rate)}
-                      </td>
-
-                      <td>
-                        <input
-                          required
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.01"
-                          aria-label={`Discount for ${item.productName}`}
-                          value={item.discountPercent}
-                          onChange={(event) =>
-                            changeItem(
-                              item.productId,
-                              "discountPercent",
-                              event.target.value
-                            )
-                          }
-                        />
-                      </td>
-
-                      <td>
-                        {item.gstPercent}%
-                      </td>
-
-                      <td>
-                        {money(
-                          totals.details[index]?.amount
-                        )}
+                        {money(totals.details[index].amount)}
                       </td>
 
                       <td>
                         <button
                           type="button"
                           className="po-direct-remove"
-                          aria-label={`Remove ${item.productName}`}
                           onClick={() =>
                             removeProduct(item.productId)
                           }
@@ -712,43 +646,28 @@ function DirectPurchaseOrder({
                       </td>
 
                     </tr>
-
                   ))}
-
                 </tbody>
-
               </table>
-
             </div>
-
           )}
-
         </section>
 
-        {/* PURCHASE SUMMARY */}
+        {/* SUMMARY */}
 
         <div className="po-summary-grid">
-
           {[
             ["Gross Amount", totals.poGrossAmount],
             ["Discount", totals.poDiscountAmount],
             ["GST Amount", totals.poTaxAmount],
             ["Estimated Total", totals.poTotalAmount],
           ].map(([label, value]) => (
-
-            <div
-              className="po-summary-card"
-              key={label}
-            >
+            <div className="po-summary-card" key={label}>
               <span>{label}</span>
               <strong>{money(value)}</strong>
             </div>
-
           ))}
-
         </div>
-
-        {/* ACTIONS */}
 
         <div className="po-actions">
 
@@ -763,21 +682,14 @@ function DirectPurchaseOrder({
           <button
             type="submit"
             className="po-primary-btn"
-            disabled={
-              !supplier ||
-              supplierLoading ||
-              !!supplierError ||
-              !items.length
-            }
+            disabled={!ready || !validItems}
           >
             Review Purchase Order
             <ArrowRight size={18} />
           </button>
 
         </div>
-
       </form>
-
     </div>
   );
 }

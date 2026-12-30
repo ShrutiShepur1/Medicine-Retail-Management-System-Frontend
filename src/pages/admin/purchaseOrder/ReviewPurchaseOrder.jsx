@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import {
   ArrowLeft,
   ClipboardCheck,
@@ -10,6 +11,11 @@ import {
   money,
 } from "./PurchaseOrder";
 
+import {
+  calculateDirectOrder,
+  validQuantity,
+} from "./directPurchaseUtils.jsx";
+
 import "../../../styles/purchaseOrder/ReviewPurchaseOrder.css";
 
 function ReviewPurchaseOrder({
@@ -19,14 +25,31 @@ function ReviewPurchaseOrder({
   onBack,
   onSubmit,
 }) {
+
   const [poNo] = useState(() => `PO-${Date.now()}`);
 
   const [remarks, setRemarks] = useState("");
+
   const [directTerms, setDirectTerms] = useState("");
+
+  // CHECK PURCHASE ORDER TYPE
 
   const isDirect = quotation?.purchaseMode === "DIRECT";
 
-  const totals = calculateOrder(selectedMedicines);
+  // CALCULATE ORDER
+
+  const totals = isDirect
+    ? calculateDirectOrder(selectedMedicines)
+    : calculateOrder(selectedMedicines);
+
+  const validDirectItems =
+    !isDirect ||
+    (
+      selectedMedicines.length > 0 &&
+      selectedMedicines.every((item) =>
+        validQuantity(item.purchaseQty ?? item.qty)
+      )
+    );
 
   // TERMS AND CONDITIONS
 
@@ -36,6 +59,7 @@ function ReviewPurchaseOrder({
           .split("\n")
           .map((term) => term.trim())
           .filter(Boolean)
+
       : quotation?.termsAndConditions ?? []
   )
     .map((term, index) => ({
@@ -53,7 +77,12 @@ function ReviewPurchaseOrder({
   // SUBMIT PURCHASE ORDER
 
   const submit = () => {
-    if (saving || !selectedMedicines.length) {
+
+    if (
+      saving ||
+      !selectedMedicines.length ||
+      !validDirectItems
+    ) {
       return;
     }
 
@@ -66,8 +95,10 @@ function ReviewPurchaseOrder({
       .toISOString()
       .slice(0, 19);
 
-    onSubmit({
+    const payload = {
+
       poNo,
+
       poDate: localDate,
 
       quotationId: isDirect
@@ -83,7 +114,25 @@ function ReviewPurchaseOrder({
       poRemarks: remarks,
 
       termsAndConditions: terms,
-    });
+    };
+
+    // WITHOUT QUOTATION DATA
+
+    if (isDirect) {
+
+      payload.purchaseMode = "DIRECT";
+
+      payload.supplierId = Number(
+        quotation?.distributorId
+      );
+
+      payload.details = totals.details.map((item) => ({
+        productId: Number(item.productId),
+        qty: Number(item.qty),
+      }));
+    }
+
+    onSubmit(payload);
   };
 
   return (
@@ -92,6 +141,7 @@ function ReviewPurchaseOrder({
       {/* PAGE HEADER */}
 
       <header className="po-heading">
+
         <div>
           <h1>Review Purchase Order</h1>
 
@@ -109,11 +159,13 @@ function ReviewPurchaseOrder({
           <ArrowLeft size={18} />
           Back
         </button>
+
       </header>
 
       {/* ORDER INFORMATION */}
 
       <section className="po-card">
+
         <h2>
           <ClipboardCheck />
           Order Information
@@ -122,12 +174,20 @@ function ReviewPurchaseOrder({
         <div className="po-form-grid">
 
           <div className="po-field">
+
             <label>PO Number</label>
-            <input readOnly value={poNo} />
+
+            <input
+              readOnly
+              value={poNo}
+            />
+
           </div>
 
           <div className="po-field">
+
             <label>Purchase Type</label>
+
             <input
               readOnly
               value={
@@ -136,57 +196,87 @@ function ReviewPurchaseOrder({
                   : "With Quotation"
               }
             />
+
           </div>
 
           <div className="po-field">
-            <label>Supplier Name</label>
+
+            <label>
+              {isDirect
+                ? "Distributor (Supplier) Name"
+                : "Supplier Name"}
+            </label>
+
             <input
               readOnly
               value={quotation?.distributor ?? ""}
             />
+
           </div>
 
           <div className="po-field">
-            <label>Supplier ID</label>
+
+            <label>
+              {isDirect
+                ? "Distributor ID"
+                : "Supplier ID"}
+            </label>
+
             <input
               readOnly
               value={quotation?.distributorId ?? ""}
             />
+
           </div>
+
+          {/* WITH QUOTATION ONLY */}
 
           {!isDirect && (
             <>
+
               <div className="po-field">
+
                 <label>Quotation Number</label>
+
                 <input
                   readOnly
                   value={quotation?.quotationNo ?? ""}
                 />
+
               </div>
 
               <div className="po-field">
+
                 <label>Retailer</label>
+
                 <input
                   readOnly
                   value={quotation?.retailer ?? ""}
                 />
+
               </div>
+
             </>
           )}
 
         </div>
+
       </section>
 
-      {/* SELECTED PRODUCTS */}
+      {/* SELECTED MEDICINES */}
 
       <section className="po-card">
-        <h2>Selected Products</h2>
+
+        <h2>
+          Selected Products ({totals.details.length})
+        </h2>
 
         <div className="po-table-container">
 
           <table className="po-table">
 
             <thead>
+
               <tr>
                 <th>Medicine</th>
                 <th>Quantity</th>
@@ -196,32 +286,66 @@ function ReviewPurchaseOrder({
                 <th>GST</th>
                 <th>Amount</th>
               </tr>
+
             </thead>
 
             <tbody>
+
               {totals.details.map((item) => (
+
                 <tr
                   key={
                     item.quotationDetailId ??
                     item.productId
                   }
                 >
-                  <td>{item.productName}</td>
-                  <td>{item.qty}</td>
-                  <td>{item.freeQty}</td>
-                  <td>{money(item.rate)}</td>
-                  <td>{money(item.discountAmount)}</td>
-                  <td>{money(item.taxAmount)}</td>
-                  <td>{money(item.amount)}</td>
+
+                  <td>
+                    {item.productName}
+                  </td>
+
+                  <td>
+                    {item.qty}
+                  </td>
+
+                  <td>
+                    {item.freeQty}
+                  </td>
+
+                  <td>
+                    {money(item.rate)}
+                  </td>
+
+                  <td>
+                    {money(item.discountAmount)}
+
+                    {isDirect && (
+                      <small style={{ display: "block" }}>
+                        {item.discountPercent ?? 0}%
+                      </small>
+                    )}
+                  </td>
+
+                  <td>
+                    {money(item.taxAmount)}
+                  </td>
+
+                  <td>
+                    {money(item.amount)}
+                  </td>
+
                 </tr>
+
               ))}
 
               {totals.details.length === 0 && (
+
                 <tr>
                   <td colSpan={7}>
                     No products selected.
                   </td>
                 </tr>
+
               )}
 
             </tbody>
@@ -229,16 +353,29 @@ function ReviewPurchaseOrder({
           </table>
 
         </div>
+
+        {isDirect && (
+          <p className="po-direct-muted">
+            Rate, discount, GST and free quantity
+            are calculated according to distributor offers
+            and verified by the backend.
+          </p>
+        )}
+
       </section>
+
+      {/* REMARKS AND ORDER SUMMARY */}
 
       <div className="po-review-grid">
 
         {/* REMARKS AND TERMS */}
 
         <section className="po-card">
+
           <h2>Remarks & Terms</h2>
 
           <div className="po-field">
+
             <label htmlFor="poRemarks">
               Remarks
             </label>
@@ -252,10 +389,15 @@ function ReviewPurchaseOrder({
                 setRemarks(e.target.value)
               }
             />
+
           </div>
 
+          {/* WITHOUT QUOTATION TERMS */}
+
           {isDirect ? (
+
             <div className="po-field">
+
               <label htmlFor="directTerms">
                 Terms and Conditions
               </label>
@@ -269,25 +411,41 @@ function ReviewPurchaseOrder({
                   setDirectTerms(e.target.value)
                 }
               />
+
             </div>
+
           ) : (
+
             <div className="po-terms">
+
               {terms.length > 0 ? (
+
                 terms.map((term) => (
+
                   <p key={term.tcNo}>
                     {term.tcNo}. {term.tcDescription}
                   </p>
+
                 ))
+
               ) : (
-                <p>No terms provided in quotation.</p>
+
+                <p>
+                  No terms provided in quotation.
+                </p>
+
               )}
+
             </div>
+
           )}
+
         </section>
 
         {/* ORDER SUMMARY */}
 
         <section className="po-card po-total-card">
+
           <h2>Order Summary</h2>
 
           {[
@@ -296,27 +454,36 @@ function ReviewPurchaseOrder({
             ["GST Amount", totals.poTaxAmount],
             ["Round Off", totals.poRoundOff],
           ].map(([label, value]) => (
+
             <div
               className="po-total-row"
               key={label}
             >
+
               <span>{label}</span>
 
               <strong>
                 {money(value)}
               </strong>
+
             </div>
+
           ))}
 
+          {/* GRAND TOTAL */}
+
           <div className="po-total-row po-grand-total">
+
             <span>Grand Total</span>
 
             <strong>
               {money(totals.poTotalAmount)}
             </strong>
+
           </div>
 
         </section>
+
       </div>
 
       {/* ACTION BUTTONS */}
@@ -336,20 +503,25 @@ function ReviewPurchaseOrder({
           type="button"
           className="po-submit-btn"
           disabled={
-            saving || !selectedMedicines.length
+            saving ||
+            !selectedMedicines.length ||
+            !validDirectItems
           }
           onClick={submit}
         >
+
           <Save size={18} />
 
           {saving
             ? "Saving..."
             : "Save Purchase Order"}
+
         </button>
 
       </div>
+
     </div>
   );
 }
 
-export default ReviewPurchaseOrder;
+export default ReviewPurchaseOrder;   

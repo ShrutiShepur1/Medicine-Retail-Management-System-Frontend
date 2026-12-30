@@ -1,6 +1,6 @@
 import axiosClient from "./axiosClient";
 
-// SAVE PURCHASE ORDER
+// SAVE WITH QUOTATION
 
 export const savePurchaseOrder = async (data) => {
   const response = await axiosClient.post(
@@ -60,7 +60,7 @@ export const deletePurchaseOrder = async (poId) => {
   return response.data;
 };
 
-// NEW: GET ACTIVE SUPPLIERS
+// GET DISTRIBUTORS / SUPPLIERS
 
 export const getDirectSuppliers = async (signal) => {
   const response = await axiosClient.get(
@@ -75,9 +75,12 @@ export const getDirectSuppliers = async (signal) => {
   return response.data;
 };
 
-// NEW: GET ALL PRODUCTS AND SEARCH PRODUCTS
+// GET ALL PRODUCTS
 
-export const getDirectProducts = async (search = "", signal) => {
+export const getDirectProducts = async (
+  search = "",
+  signal
+) => {
   const response = await axiosClient.get(
     "/purchase-order/direct/products",
     {
@@ -91,6 +94,102 @@ export const getDirectProducts = async (search = "", signal) => {
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid product response.");
   }
+
+  return response.data;
+};
+
+// GET DISTRIBUTOR WISE PRODUCTS
+
+export const getSupplierProducts = async (
+  supplierId,
+  search = "",
+  signal
+) => {
+  const id = Number(supplierId);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error("Select a valid distributor.");
+  }
+
+  const response = await axiosClient.get(
+    "/purchase-order/direct/supplier-products",
+    {
+      params: {
+        supplierId: id,
+        search: search.trim(),
+      },
+      signal,
+    }
+  );
+
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid supplier product response.");
+  }
+
+  return response.data;
+};
+
+// SAVE WITHOUT QUOTATION
+
+export const saveDirectPurchaseOrder = async (data) => {
+  const supplierId = Number(data.supplierId);
+
+  if (
+    !Number.isSafeInteger(supplierId) ||
+    supplierId <= 0
+  ) {
+    throw new Error("Select a valid distributor.");
+  }
+
+  if (
+    !Array.isArray(data.details) ||
+    !data.details.length
+  ) {
+    throw new Error("Select at least one medicine.");
+  }
+
+  const payload = {
+    poNo: data.poNo,
+
+    poDate: data.poDate,
+
+    quotationId: null,
+
+    quotationNo: null,
+
+    supplierId,
+
+    poRemarks: data.poRemarks ?? "",
+
+    createdBy: data.createdBy ?? null,
+
+    details: data.details.map((item) => {
+      const productId = Number(item.productId);
+
+      const qty = Number(item.qty ?? item.purchaseQty);
+
+      if (
+        !Number.isSafeInteger(productId) ||
+        productId <= 0 ||
+        !Number.isSafeInteger(qty) ||
+        qty <= 0
+      ) {
+        throw new Error("Invalid product or quantity.");
+      }
+
+      return {
+        productId,
+        qty,
+      };
+    }),
+
+    termsAndConditions: data.termsAndConditions ?? [],
+  };
+
+  const response = await axiosClient.post(
+    "/purchase-order/direct/save",
+    payload
+  );
 
   return response.data;
 };
